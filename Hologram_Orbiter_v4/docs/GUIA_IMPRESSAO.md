@@ -29,6 +29,9 @@ qualquer cota muda em `CAD/parameters.json`.
    - `04_base_fixa_PETG_imprimir_invertida.stl` (**inverter 180° ou usar já
      orientada** — o STL já sai invertido com o anel superior na mesa, verificar
      no fatiador!).
+     **Mesa menor que `300 × 300`:** imprimir no lugar dela os 4 setores da
+     variante `04V_base_fixa_setor_{1..4}de4_PETG_imprimir_invertida.stl`
+     (`214 × 83 mm` cada com brim; cabem até na mesa `220 × 220`).
    - `05_palco_torre_PETG.stl`
    - `08_hastes_flexiveis_macia_1p5_8x.stl` (imprimir **deitadas**, 100 % maciço)
    - `09_buchas_trava_4x.stl` e `10_bandeja_amortecedor.stl`
@@ -48,6 +51,7 @@ qualquer cota muda em `CAD/parameters.json`.
 | `02_painel_LED_ABS_*` | ABS | deitado, `208 mm` em X, canal do LED contra a mesa | **Sim, em duas regiões:** quebra-fácil na fuga da lâmina (`73°`, `~2100 mm²`) e árvore dentro da casca na cauda da carenagem (`58–65°`, `1873 mm²`). Bolsos das porcas imprimem sem suporte. |
 | `03_tampa_baia_PETG.stl` | PETG | plana, pele na mesa, 6 copos para cima | Nenhum. |
 | `04_base_fixa_PETG_imprimir_invertida.stl` | PETG | **já exportada invertida:** anel superior (`Z = 79` global) apoiado na mesa; pista `Ø280` e abas no topo | **Nenhum.** A casca cônica sobe a ~45° e as mãos-francesas das 4 abas são a 45°. Com brim de `8 mm` ocupa **`296 × 296 mm`** (cabe justo na mesa `300 × 300`). |
+| `04V_base_fixa_setor_{1..4}de4_PETG_imprimir_invertida.stl` (variante) | PETG | **já exportados invertidos**, teto na mesa, corda do setor ao longo de X (`198 × 67 × 79 mm`) | **Nenhum.** Mesma casca da `04`; as placas de junção só estreitam a cada camada e o sextavado da porca tem vértice para cima. Setores `1`, `3` e `4` são iguais; o `2` tem a saída do cabo. Mesmas configurações da `04` (perímetros e preenchimento): a junta é parafusada, não colada. |
 | `05_palco_torre_PETG.stl` | PETG | disco do palco na mesa (`Z = 4` → `0`), torre vertical | **Sim, sob a flange superior (`Z = 141`, anel `r 16–30`, 90°):** árvore apoiada no disco do palco/aletas até a face inferior da flange. Ganchos de cabo sobem a 45° em X/Y sem suporte; verificar folga das 4 pás em L invertido do amortecedor. |
 | `06_suporte_ima_PETG.stl` | PETG | arco na mesa, poste para cima (`26,5 mm`) | Nenhum. |
 | `08_hastes_flexiveis_macia_1p5_8x.stl` | PETG | **deitadas** na mesa (blocos e haste de `1,5 × 1,5 mm` na horizontal) | Nenhum. **Crítico:** fatiar de forma que os perímetros corram **longitudinalmente** ao longo das hastes (`100 %` preenchimento / 4+ perímetros). |
@@ -87,6 +91,9 @@ bucha**, pois desloca o centro de massa de todo o rotor.
 - **Paralelogramo:** `16 × M3 × 10` + porcas M3 nas 8 hastes; para travar em
   modo rígido, `4 × M3 × 40` + porcas nas buchas `09` e `4 × M3 × 10` verticais
   nos batentes (reapertar 24 h após montar PETG).
+- **Variante `04V` (base em 4 setores):** `12 × M3 × 10` cabeça cilíndrica +
+  `12` porcas M3 (3 por junta). A porca entra no sextavado do setor que termina no
+  corte; a cabeça fica do lado do setor seguinte.
 - **Suporte do ímã:** `2 × M4 × 20` sob a aba (`0°` e `90°`), `2 × M4 × 16` nos
   demais furos da flange; conferir entreferro real de `2–3 mm`.
 - **Painéis:** massa nua CAD `≈ 31,9 g`; manter `Δm ≤ 0,084 g` montados,

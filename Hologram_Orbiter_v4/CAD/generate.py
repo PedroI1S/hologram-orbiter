@@ -1860,6 +1860,252 @@ def build_suspension_frame() -> bpy.types.Object:
     return frame
 
 
+# --------------------------------------------------------------------------
+# 04V — Variante da base fixa em setores (mesa menor que 300 × 300)
+# --------------------------------------------------------------------------
+
+SPLIT = SUSP.get("split_frame") or {}
+SPLIT_ENABLED = SUSPENDED and bool(SPLIT.get("enabled"))
+
+
+def frame_inner_radius(z: float) -> float:
+    """Raio da parede interna da base fixa na cota z (mesmo perfil de build_suspension_frame).
+
+    Acima do teto a reta do cone é só extrapolada: serve para enterrar o macho no teto.
+    """
+    q, sh, hr = P["base_tower"], SUSP["shell"], SUSP["hanger_ring"]
+    r_in = q["outer_ring_inner_diameter"] / 2
+    zc, zt = sh["chamfer_top_z"], hr["top_z"]
+    z_roof = zt - sh["roof_thickness"]
+    r_cav_top = r_in + (sh["top_outer_radius"] - sh["wall"] - r_in) * (z_roof - zc) / (zt - zc)
+    return r_in if z <= zc else r_in + (r_cav_top - r_in) * (z - zc) / (z_roof - zc)
+
+
+def split_frame_layout() -> dict:
+    n = int(SPLIT["count"])
+    span = 360.0 / n
+    cuts = [SPLIT["first_cut_azimuth_deg"] + i * span for i in range(n)]
+    return {"count": n, "span": span, "cuts": cuts}
+
+
+def mesh_sweep_xz(name: str, path: list[tuple[float, float]], section: list[tuple[float, float]]) -> bpy.types.Object:
+    """Prisma ao longo de uma poligonal (x, z) com a mesma seção horizontal (dx, y) em cada ponto."""
+    m = len(section)
+    verts = [(x + dx, y, z) for x, z in path for dx, y in section]
+    last = (len(path) - 1) * m
+    faces = [list(reversed(range(m))), [last + j for j in range(m)]]
+    for i in range(len(path) - 1):
+        for j in range(m):
+            k = (j + 1) % m
+            faces.append([i * m + j, i * m + k, (i + 1) * m + k, (i + 1) * m + j])
+    mesh = bpy.data.meshes.new(f"{name}_mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    recalc_normals(obj)
+    return obj
+
+
+def prism_y_polygon(name: str, cx: float, cz: float, radius: float, sides: int, y0: float, y1: float, phase_deg: float = 0.0) -> bpy.types.Object:
+    """Prisma regular com eixo em y (furo ou bolso tangencial), centrado em (cx, cz) no plano local xz."""
+    pts = [(cx + radius * math.cos(math.radians(phase_deg + 360.0 * i / sides)),
+            cz + radius * math.sin(math.radians(phase_deg + 360.0 * i / sides))) for i in range(sides)]
+    return mesh_prism_y(name, pts, y0, y1)
+
+
+def split_plate_profile() -> list[tuple[float, float]]:
+    """Perfil (r, z) da placa de junção: do pé ao teto, enterrada na parede e no anel superior."""
+    fl, sh, hr = SPLIT["flange"], SUSP["shell"], SUSP["hanger_ring"]
+    zc = sh["chamfer_top_z"]
+    z_roof = hr["top_z"] - sh["roof_thickness"]
+    b = fl["wall_bury"]
+    if not zc < z_roof < fl["top_z"] < hr["top_z"]:
+        raise ValueError("Variante em setores: a placa deve terminar dentro do teto")
+    if fl["high_inner_radius"] >= hr["outer_radius"]:
+        raise ValueError("Variante em setores: a placa de cima precisa entrar no anel superior")
+    return [
+        (fl["low_inner_radius"], -1.0),
+        (frame_inner_radius(-1.0) + b, -1.0),
+        (frame_inner_radius(zc) + b, zc),
+        (frame_inner_radius(z_roof) + b, z_roof),
+        (frame_inner_radius(z_roof) + b, fl["top_z"]),
+        (fl["high_inner_radius"], fl["top_z"]),
+        (fl["high_inner_radius"], fl["step_z"]),
+        (fl["low_inner_radius"], fl["step_z"]),
+    ]
+
+
+def split_ridge_path(z0: float, z1: float) -> list[tuple[float, float]]:
+    inset = SPLIT["ridge"]["inset_from_wall"]
+    zc = SUSP["shell"]["chamfer_top_z"]
+    return [(frame_inner_radius(z) - inset, z) for z in (z0, zc, z1)]
+
+
+def build_split_frame(frame: bpy.types.Object) -> list[bpy.types.Object]:
+    """Corta a base fixa final em setores e acrescenta placas, macho/fêmea, furos e bolsos de porca.
+
+    Convenção em cada corte (eixo local x no azimute do corte, y na tangente): o setor
+    que COMEÇA no corte fica em y > 0, leva o macho e a cabeça do parafuso; o que
+    TERMINA nele fica em y < 0, leva a fêmea e a porca embutida.
+    """
+    lay = split_frame_layout()
+    fl, bo, rg = SPLIT["flange"], SPLIT["bolts"], SPLIT["ridge"]
+    t = fl["thickness"]
+    z_roof = SUSP["hanger_ring"]["top_z"] - SUSP["shell"]["roof_thickness"]
+    profile = split_plate_profile()
+    h, c = rg["height"], rg["clearance"]
+    base_y = 0.3
+    ridge_sec = [(-(h + base_y), base_y), (h + base_y, base_y), (0.0, -h)]
+    apex = h + c * math.sqrt(2.0)
+    groove_sec = [(-(apex + 0.6), 0.6), (apex + 0.6, 0.6), (0.0, -apex)]
+    hex_r = bo["nut_across_flats"] / math.sqrt(3.0)
+    fd = P["base_tower"]["footprint_diameter"]
+    sectors = []
+    for k in range(lay["count"]):
+        a0 = lay["cuts"][k]
+        a1 = a0 + lay["span"]
+        tag = f"split_{k + 1}"
+        body = duplicate(frame, f"{tag}_body")
+        plates = [
+            rotate_about_z(mesh_prism_y(f"{tag}_plate_start", profile, -1.0, t), a0),
+            rotate_about_z(mesh_prism_y(f"{tag}_plate_end", profile, -t, 1.0), a1),
+        ]
+        body = union_all([body, *plates], f"{tag}_with_plates")
+        steps = 24
+        wedge = [(0.0, 0.0)] + [polar(200.0, a0 + lay["span"] * i / steps) for i in range(steps + 1)]
+        body = intersect(body, mesh_prism_z(f"{tag}_wedge", wedge, -5.0, 100.0), f"{tag}_wedge_cut")
+        body = boolean(body, cube(f"{tag}_bottom_trim", (fd + 80.0, fd + 80.0, 20.0), (0.0, 0.0, -9.9999)), "DIFFERENCE", f"{tag}_flatten_bottom")
+        ridge = rotate_about_z(mesh_sweep_xz(f"{tag}_ridge", split_ridge_path(0.8, z_roof + 0.6), ridge_sec), a0)
+        body = union_all([body, ridge], f"{tag}_ridge_union")
+        cutters = [rotate_about_z(mesh_sweep_xz(f"{tag}_groove", split_ridge_path(-1.0, z_roof + 0.8), groove_sec), a1)]
+        for j, (r, z) in enumerate(bo["positions_rz"]):
+            for side, az in (("start", a0), ("end", a1)):
+                cutters.append(rotate_about_z(prism_y_polygon(f"{tag}_bolt_{side}_{j}", r, z, bo["hole_diameter"] / 2, 24, -t - 1.0, t + 1.0), az))
+            # Sextavado com vértice em ±z: impresso invertido, o teto do bolso fecha a 60°.
+            cutters.append(rotate_about_z(prism_y_polygon(f"{tag}_nut_{j}", r, z, hex_r, 6, -t - 0.5, -t + bo["nut_pocket_depth"], 90.0), a1))
+        body = subtract_each(body, cutters, f"{tag}_feature")
+        body.name = f"04V_base_fixa_setor_{k + 1}"
+        sectors.append(body)
+    return sectors
+
+
+def measure_split_frame(frame: bpy.types.Object, sectors: list[bpy.types.Object], tray: bpy.types.Object | None) -> dict:
+    """Confere a variante contra a base inteira: mesma peça fora das juntas, juntas livres e que cabem na mesa."""
+    lay = split_frame_layout()
+    fl, bo = SPLIT["flange"], SPLIT["bolts"]
+    t = fl["thickness"]
+    fr = MeshProbe(triangles_of(frame))
+    probes = [MeshProbe(triangles_of(s)) for s in sectors]
+    out: dict = {"cuts_deg": lay["cuts"]}
+
+    def local(az: float, x: float, y: float, z: float) -> tuple[float, float, float]:
+        gx, gy = rot_xy(x, y, az)
+        return (gx, gy, z)
+
+    def tangent(az: float, sign: float = 1.0) -> tuple[float, float, float]:
+        gx, gy = rot_xy(0.0, sign, az)
+        return (gx, gy, 0.0)
+
+    # 1. Fora das juntas (≥ 5° do corte) cada setor é a base inteira: mesmos trechos sólidos.
+    worst, rays = 0.0, 0
+    for k, pr in enumerate(probes):
+        a0 = lay["cuts"][k]
+        az = a0 + 5.0
+        while az <= a0 + lay["span"] - 5.0 + 1e-9:
+            ux, uy = polar(1.0, az)
+            lines = [((ux * 90.0, uy * 90.0, z), (ux, uy, 0.0), 80.0) for z in (2.0, 6.0, 10.0, 15.0, 25.0, 40.0, 55.0, 65.0, 70.0, 76.0, 78.5)]
+            lines += [((ux * r, uy * r, -1.0), (0.0, 0.0, 1.0), 82.0) for r in np.arange(101.0, 158.0, 2.5)]
+            for origin, direction, length in lines:
+                a = fr.solid_runs(origin, direction, length)
+                b = pr.solid_runs(origin, direction, length)
+                rays += 1
+                if len(a) != len(b):
+                    worst = math.inf
+                    continue
+                for (p0, p1), (q0, q1) in zip(a, b):
+                    worst = max(worst, abs(p0 - q0), abs(p1 - q1))
+            az += 2.5
+    out["outside_joints_max_deviation_mm"] = round(worst, 4) if math.isfinite(worst) else None
+    out["outside_joints_rays"] = rays
+
+    # 2. Nas juntas a face externa é a da base inteira (placas e macho ficam por dentro).
+    worst_ext = 0.0
+    for k in range(lay["count"]):
+        az = lay["cuts"][k]
+        for y in (-3.5, -1.5, 1.5, 3.5):
+            pr = probes[k] if y > 0 else probes[k - 1]
+            for z in (3.0, 12.0, 30.0, 50.0, 70.0, 78.5):
+                origin, direction = local(az, 170.0, y, z), local(az, -1.0, 0.0, 0.0)
+                a = fr.solid_runs(origin, direction, 80.0)
+                b = pr.solid_runs(origin, direction, 80.0)
+                if not a or not b:
+                    worst_ext = math.inf
+                    continue
+                worst_ext = max(worst_ext, abs(a[0][0] - b[0][0]))
+    out["joint_outer_face_deviation_mm"] = round(worst_ext, 4) if math.isfinite(worst_ext) else None
+
+    # 3. Furos, cabeça, porca e ponta do parafuso livres em todas as juntas.
+    holes, heads, nuts = [], [], []
+    for k in range(lay["count"]):
+        az = lay["cuts"][k]
+        start, end = probes[k], probes[k - 1]
+        for r, z in bo["positions_rz"]:
+            o = local(az, r, -t - 1.5, z)
+            holes.append(start.is_void(o, tangent(az), 2 * t + 3.0) and end.is_void(o, tangent(az), 2 * t + 3.0))
+            ring_pts = [(r + 2.4, z), (r - 2.4, z), (r, z + 2.4), (r, z - 2.4)]
+            heads.append(all(start.is_void(local(az, x, t + 0.1, zz), tangent(az), 3.1) for x, zz in ring_pts))
+            nuts.append(all(end.is_void(local(az, x, -t - 2.2, zz), tangent(az), 2.1 + bo["nut_pocket_depth"] - 0.1) for x, zz in ring_pts))
+    out["bolt_holes_free"] = holes
+    out["bolt_heads_free"] = heads
+    out["nut_pockets_free"] = nuts
+
+    # 4. Setores vizinhos montados não se interpenetram (macho dentro da fêmea com folga).
+    overlaps = []
+    for k in range(lay["count"]):
+        a = duplicate(sectors[k], f"split_overlap_a_{k}")
+        b = duplicate(sectors[k - 1], f"split_overlap_b_{k}")
+        a = intersect(a, b, f"split_overlap_{k}")
+        vol, _ = mesh_volume_centroid(a)
+        overlaps.append(round(abs(vol), 4))
+        delete_object(a)
+    out["neighbour_overlap_mm3"] = overlaps
+
+    # 5. Folgas das placas ao palco (curso na diagonal) e à bandeja, no azimute dos cortes.
+    st, rim = SUSP["stops"], SUSP["rim"]
+    reach = st["travel"] * math.sqrt(2.0)
+    tray_r = None
+    if tray is not None:
+        tp = MeshProbe(triangles_of(tray))
+        worst_tray = 0.0
+        for az in lay["cuts"]:
+            for y in (-t - 3.2, 0.0, t + 3.2):
+                for z in (0.5, 3.0, 6.0, 9.0):
+                    runs = tp.solid_runs(local(az, 60.0, y, z), local(az, 1.0, 0.0, 0.0), 80.0)
+                    if runs:
+                        worst_tray = max(worst_tray, 60.0 + runs[-1][1])
+        tray_r = round(worst_tray, 3)
+    out["tray_max_radius_at_cuts_mm"] = tray_r
+    out["plate_clearances_mm"] = {
+        "low_to_stage_rim": round(fl["low_inner_radius"] - (rim["outer_radius"] + reach), 3),
+        "high_to_stage_fins": round(fl["high_inner_radius"] - (SUSP["fin"]["tip_radius"] + reach), 3),
+        "step_above_rim_top": round(fl["step_z"] - rim["z_range"][1], 3),
+        "low_to_tray": round(fl["low_inner_radius"] - tray_r, 3) if tray_r is not None else None,
+    }
+
+    # 6. Envelope de cada setor na mesa, deitado como no STL (corda ao longo de X).
+    extents = []
+    for k, s in enumerate(sectors):
+        tri = triangles_of(s).reshape(-1, 3)
+        ang = math.radians(-90.0 - (lay["cuts"][k] + lay["span"] / 2))
+        x = tri[:, 0] * math.cos(ang) - tri[:, 1] * math.sin(ang)
+        y = tri[:, 0] * math.sin(ang) + tri[:, 1] * math.cos(ang)
+        extents.append([round(float(x.max() - x.min()), 3), round(float(y.max() - y.min()), 3), round(float(tri[:, 2].max() - tri[:, 2].min()), 3)])
+    out["sector_extents_mm"] = extents
+    out["sector_winding_scans"] = [pr.full_scan(3.0) for pr in probes]
+    return out
+
+
 def build_flexure(side: float, name: str) -> bpy.types.Object:
     """Haste flexível com um bloco em cada ponta, na posição de uso do azimute 0.
 
@@ -3163,6 +3409,34 @@ def acceptance(report: dict, stats: dict, measured: dict) -> list[dict]:
         add("Base fixa + brim cabe na mesa", frame_xy, "≤ %s mm (X e Y)" % bed, all(v <= limit for v, limit in zip(frame_xy, bed)), "imprime invertida, teto na mesa")
         if su.get("clamp_tab_hole_free") is not None:
             add("Abas de grampo com furo livre", su["clamp_tab_hole_free"], "livre", su["clamp_tab_hole_free"], "na base fixa")
+        sf = report.get("split_frame")
+        if sf is not None:
+            spl = sq["split_frame"]
+            n_sec = spl["count"]
+            tb = spl["target_bed_mm"]
+            brim = P["fdm_rules"]["brim_mm"]
+            with_brim = [[round(e[0] + 2 * brim, 1), round(e[1] + 2 * brim, 1)] for e in sf["sector_extents_mm"]]
+            add("Variante 04V: cada setor + brim cabe na mesa", with_brim, "≤ %s mm (X e Y)" % tb, all(v[0] <= tb[0] and v[1] <= tb[1] for v in with_brim),
+                "variante (a 04 inteira continua a principal); %d setores deitados com a corda em X, brim de %.0f mm" % (n_sec, brim))
+            dev = sf["outside_joints_max_deviation_mm"]
+            add("Variante 04V: fora das juntas é a mesma base fixa", dev, "≤ 0,02 mm", dev is not None and dev <= 0.02,
+                "%d raios a ≥ 5° dos cortes (%s°), comparados com a 04 inteira" % (sf["outside_joints_rays"], ", ".join("%g" % c for c in sf["cuts_deg"])))
+            ext = sf["joint_outer_face_deviation_mm"]
+            add("Variante 04V: juntas não alteram a face externa", ext, "≤ 0,02 mm", ext is not None and ext <= 0.02, "placas e macho por dentro da casca")
+            ov = sf["neighbour_overlap_mm3"]
+            add("Variante 04V: setores vizinhos não se interpenetram", ov, "≤ 0,1 mm³ em cada junta", all(v <= 0.1 for v in ov),
+                "interseção booleana na posição de montagem; macho com %.1f mm de folga na fêmea" % spl["ridge"]["clearance"])
+            free = [sum(sf["bolt_holes_free"]), sum(sf["bolt_heads_free"]), sum(sf["nut_pockets_free"])]
+            n_bolts = n_sec * len(spl["bolts"]["positions_rz"])
+            add("Variante 04V: furos, cabeças e porcas das juntas livres", free, "%d de %d nos três" % (n_bolts, n_bolts), all(v == n_bolts for v in free), spl["bolts"]["screw"])
+            pc = sf["plate_clearances_mm"]
+            vals = [pc["low_to_stage_rim"], pc["high_to_stage_fins"], pc["step_above_rim_top"], pc["low_to_tray"]]
+            add("Variante 04V: placas livres do palco e da bandeja", vals, "≥ 1,5 mm (aro, aletas, degrau, bandeja)", all(v is not None and v >= 1.5 for v in vals),
+                "palco deslocado %.2f mm na diagonal; bandeja sondada nos cortes até r = %s" % (sq["stops"]["travel"] * 2 ** 0.5, sf["tray_max_radius_at_cuts_mm"]))
+            scans = sf["sector_winding_scans"]
+            add("Enrolamento por raios — setores 04V", [sum(sc["bad_winding_segments"] for sc in scans), sum(sc["thin_solid_segments"] for sc in scans)],
+                "0 trechos com enrolamento ∉ {0,1} · 0 lâminas < 0,02 mm", all(sc["bad_winding_segments"] == 0 and sc["thin_solid_segments"] == 0 for sc in scans),
+                "%d raios, passo %.1f mm; massas %s g contra %.1f g da 04 inteira" % (sum(sc["rays"] for sc in scans), scans[0]["pitch_mm"], sf["sector_masses_g"], sf["whole_frame_mass_g"]))
         lo_rpm, hi_rpm = est["operating_rpm_range"]
         add("Translação do palco abaixo da faixa de giro (estimativa)", round(chosen["translation_frequency_hz"], 2), "≤ %.1f Hz (metade de %.0f RPM)" % (lo_rpm / 120.0, lo_rpm), chosen["translation_frequency_hz"] <= lo_rpm / 120.0, "haste de %.1f mm, massa móvel %.2f kg, %.2f N/mm; crítica em %.0f RPM. Não medido" % (chosen["rod_side_mm"], est["moving_mass_kg"], chosen["lateral_stiffness_n_per_mm"], chosen["translation_critical_rpm"]))
         coupled = chosen["coupled_rocking_tower_frequency_hz"]
@@ -3265,6 +3539,15 @@ def main() -> None:
     for obj in parts.values():
         apply_location(obj)  # malha em coordenadas do mundo: medição e centróide corretos
         cleanup_mesh(obj)
+    # Variante 04V: a mesma base fixa, já final, cortada em setores. Fica fora de `parts`
+    # (não entra na montagem nem na física); só é exportada, medida e validada.
+    split_sectors = []
+    if SPLIT_ENABLED:
+        print("      Variante 04V: cortando a base fixa em %d setores..." % SPLIT["count"])
+        split_sectors = build_split_frame(base_frame)
+        for obj in split_sectors:
+            apply_location(obj)
+            cleanup_mesh(obj)
 
     print("[6/9] Exportando STL...")
     pp = P["panel"]["print"]
@@ -3295,6 +3578,12 @@ def main() -> None:
             export_stl(lock_spacer, stl_dir / export_name("lock_spacer"), copies=[((i - (n_lock - 1) / 2) * 14.0, 0.0, 0.0) for i in range(n_lock)])
         if oil_cup is not None:
             export_stl(oil_cup, stl_dir / export_name("oil_tray"))
+        lay_split = split_frame_layout() if SPLIT_ENABLED else None
+        for k, obj in enumerate(split_sectors):
+            # Corda ao longo de X, teto na mesa (export_stl gira 180° em X e assenta em Z = 0).
+            flat = rotate_about_z(duplicate(obj, f"EXPORT_PRE_{obj.name}"), -90.0 - (lay_split["cuts"][k] + lay_split["span"] / 2))
+            export_stl(flat, stl_dir / SPLIT["export_name"].format(index=k + 1, count=lay_split["count"]), rotate_x_deg=180.0)
+            delete_object(flat)
     if containment_cap is not None:
         export_stl(containment_cap, stl_dir / "07_tampa_contencao_ABS.stl", rotate_x_deg=180.0)
     export_stl(joint_coupon, stl_dir / "C01_cupom_junta.stl")
@@ -3314,6 +3603,7 @@ def main() -> None:
         **{f"flexure_{name}": object_stats(obj, density_for("flexure")) for name, obj in flexures.items()},
         **({"lock_spacer": object_stats(lock_spacer, density_for("flexure"))} if lock_spacer is not None else {}),
         **({"oil_cup": object_stats(oil_cup, density_for("flexure"))} if oil_cup is not None else {}),
+        **{f"base_frame_split_{k + 1}": object_stats(obj, density_for("base_frame")) for k, obj in enumerate(split_sectors)},
         **({"containment_cap": object_stats(containment_cap, abs_density)} if containment_cap is not None else {}),
         "joint_coupon": object_stats(joint_coupon, abs_density),
         "led_coupon": object_stats(led_coupon, abs_density),
@@ -3330,6 +3620,8 @@ def main() -> None:
     if SUSPENDED:
         measured["suspension"] = measure_suspension(base_frame, base_tower)
         measured["flexures"] = {name: measure_simple(obj, 0.5) for name, obj in flexures.items()}
+        if split_sectors:
+            measured["split_frame"] = measure_split_frame(base_frame, split_sectors, oil_cup)
     shoulders = [v for v in measured["spider"]["shoulder_radius_mm"] if v is not None]
     panel_radius = (sum(shoulders) / len(shoulders) - P["panel"]["boss"]["contact_face_x"]) if shoulders else P["assembly"]["panel_radius"]
 
@@ -3354,6 +3646,12 @@ def main() -> None:
                                             inertia_about_z(triangles_of(base_tower), density_for("base_tower"))),
         }
         physics["suspension"] = derived["suspension"]["estimate"]
+        if "split_frame" in measured:
+            derived["split_frame"] = {
+                **measured["split_frame"],
+                "sector_masses_g": [stats[f"base_frame_split_{k + 1}"]["estimated_mass_g"] for k in range(len(split_sectors))],
+                "whole_frame_mass_g": stats["base_frame"]["estimated_mass_g"],
+            }
     checks = acceptance(derived, stats, measured)
     report = {
         "project": P["project"],

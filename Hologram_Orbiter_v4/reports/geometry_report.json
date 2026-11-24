@@ -268,6 +268,110 @@
       "triangles": 2890,
       "non_manifold_edges": 0
     },
+    "base_frame_split_1": {
+      "dimensions_mm": [
+        195.16,
+        82.665,
+        79.0
+      ],
+      "bounds_min_mm": [
+        -77.78,
+        57.335,
+        0.0
+      ],
+      "bounds_max_mm": [
+        117.38,
+        140.0,
+        79.0
+      ],
+      "volume_cm3": 91.652,
+      "estimated_mass_g": 116.4,
+      "centroid_mm": [
+        20.526,
+        107.744,
+        34.57
+      ],
+      "triangles": 3366,
+      "non_manifold_edges": 0
+    },
+    "base_frame_split_2": {
+      "dimensions_mm": [
+        82.665,
+        195.16,
+        79.0
+      ],
+      "bounds_min_mm": [
+        -140.0,
+        -77.78,
+        0.0
+      ],
+      "bounds_max_mm": [
+        -57.335,
+        117.38,
+        79.0
+      ],
+      "volume_cm3": 90.274,
+      "estimated_mass_g": 114.65,
+      "centroid_mm": [
+        -107.371,
+        20.438,
+        35.022
+      ],
+      "triangles": 3360,
+      "non_manifold_edges": 0
+    },
+    "base_frame_split_3": {
+      "dimensions_mm": [
+        195.16,
+        82.665,
+        79.0
+      ],
+      "bounds_min_mm": [
+        -117.38,
+        -140.0,
+        0.0
+      ],
+      "bounds_max_mm": [
+        77.78,
+        -57.335,
+        79.0
+      ],
+      "volume_cm3": 91.652,
+      "estimated_mass_g": 116.4,
+      "centroid_mm": [
+        -20.526,
+        -107.744,
+        34.57
+      ],
+      "triangles": 3316,
+      "non_manifold_edges": 0
+    },
+    "base_frame_split_4": {
+      "dimensions_mm": [
+        82.665,
+        195.16,
+        79.0
+      ],
+      "bounds_min_mm": [
+        57.335,
+        -117.38,
+        0.0
+      ],
+      "bounds_max_mm": [
+        140.0,
+        77.78,
+        79.0
+      ],
+      "volume_cm3": 91.652,
+      "estimated_mass_g": 116.4,
+      "centroid_mm": [
+        107.744,
+        -20.526,
+        34.57
+      ],
+      "triangles": 3322,
+      "non_manifold_edges": 0
+    },
     "joint_coupon": {
       "dimensions_mm": [
         58.0,
@@ -1583,6 +1687,131 @@
         ],
         "limits": "rigid body, linear rods, no damping, no gyroscopic coupling; printed-PETG modulus assumed; motor cables and EVA pads add stiffness when they touch"
       }
+    },
+    "split_frame": {
+      "cuts_deg": [
+        33.75,
+        123.75,
+        213.75,
+        303.75
+      ],
+      "outside_joints_max_deviation_mm": 0.0,
+      "outside_joints_rays": 4488,
+      "joint_outer_face_deviation_mm": 0.0,
+      "bolt_holes_free": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "bolt_heads_free": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "nut_pockets_free": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "neighbour_overlap_mm3": [
+        0.0001,
+        0.0002,
+        0.0,
+        0.0
+      ],
+      "tray_max_radius_at_cuts_mm": 97.6,
+      "plate_clearances_mm": {
+        "low_to_stage_rim": 2.857,
+        "high_to_stage_fins": 2.257,
+        "step_above_rim_top": 4.0,
+        "low_to_tray": 20.4
+      },
+      "sector_extents_mm": [
+        [
+          197.99,
+          67.027,
+          79.0
+        ],
+        [
+          197.99,
+          66.797,
+          79.0
+        ],
+        [
+          197.99,
+          67.027,
+          79.0
+        ],
+        [
+          197.99,
+          67.027,
+          79.0
+        ]
+      ],
+      "sector_winding_scans": [
+        {
+          "pitch_mm": 3.0,
+          "rays": 4386,
+          "bad_winding_segments": 0,
+          "thin_solid_segments": 0,
+          "examples": []
+        },
+        {
+          "pitch_mm": 3.0,
+          "rays": 4358,
+          "bad_winding_segments": 0,
+          "thin_solid_segments": 0,
+          "examples": []
+        },
+        {
+          "pitch_mm": 3.0,
+          "rays": 4386,
+          "bad_winding_segments": 0,
+          "thin_solid_segments": 0,
+          "examples": []
+        },
+        {
+          "pitch_mm": 3.0,
+          "rays": 4358,
+          "bad_winding_segments": 0,
+          "thin_solid_segments": 0,
+          "examples": []
+        }
+      ],
+      "sector_masses_g": [
+        116.4,
+        114.65,
+        116.4,
+        116.4
+      ],
+      "whole_frame_mass_g": 425.75
     }
   },
   "acceptance": [
@@ -2095,6 +2324,89 @@
       "requisito": "livre",
       "passa": true,
       "nota": "na base fixa"
+    },
+    {
+      "criterio": "Variante 04V: cada setor + brim cabe na mesa",
+      "valor": [
+        [
+          214.0,
+          83.0
+        ],
+        [
+          214.0,
+          82.8
+        ],
+        [
+          214.0,
+          83.0
+        ],
+        [
+          214.0,
+          83.0
+        ]
+      ],
+      "requisito": "≤ [220.0, 220.0] mm (X e Y)",
+      "passa": true,
+      "nota": "variante (a 04 inteira continua a principal); 4 setores deitados com a corda em X, brim de 8 mm"
+    },
+    {
+      "criterio": "Variante 04V: fora das juntas é a mesma base fixa",
+      "valor": 0.0,
+      "requisito": "≤ 0,02 mm",
+      "passa": true,
+      "nota": "4488 raios a ≥ 5° dos cortes (33.75, 123.75, 213.75, 303.75°), comparados com a 04 inteira"
+    },
+    {
+      "criterio": "Variante 04V: juntas não alteram a face externa",
+      "valor": 0.0,
+      "requisito": "≤ 0,02 mm",
+      "passa": true,
+      "nota": "placas e macho por dentro da casca"
+    },
+    {
+      "criterio": "Variante 04V: setores vizinhos não se interpenetram",
+      "valor": [
+        0.0001,
+        0.0002,
+        0.0,
+        0.0
+      ],
+      "requisito": "≤ 0,1 mm³ em cada junta",
+      "passa": true,
+      "nota": "interseção booleana na posição de montagem; macho com 0.2 mm de folga na fêmea"
+    },
+    {
+      "criterio": "Variante 04V: furos, cabeças e porcas das juntas livres",
+      "valor": [
+        12,
+        12,
+        12
+      ],
+      "requisito": "12 de 12 nos três",
+      "passa": true,
+      "nota": "3 x M3 x 10 cabeca cilindrica + porca M3 por junta (12 + 12 no total)"
+    },
+    {
+      "criterio": "Variante 04V: placas livres do palco e da bandeja",
+      "valor": [
+        2.857,
+        2.257,
+        4.0,
+        20.4
+      ],
+      "requisito": "≥ 1,5 mm (aro, aletas, degrau, bandeja)",
+      "passa": true,
+      "nota": "palco deslocado 4.24 mm na diagonal; bandeja sondada nos cortes até r = 97.6"
+    },
+    {
+      "criterio": "Enrolamento por raios — setores 04V",
+      "valor": [
+        0,
+        0
+      ],
+      "requisito": "0 trechos com enrolamento ∉ {0,1} · 0 lâminas < 0,02 mm",
+      "passa": true,
+      "nota": "17488 raios, passo 3.0 mm; massas [116.4, 114.65, 116.4, 116.4] g contra 425.8 g da 04 inteira"
     },
     {
       "criterio": "Translação do palco abaixo da faixa de giro (estimativa)",

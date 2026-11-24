@@ -70,6 +70,13 @@ Consulte `FISICA.json` e os bloqueadores de resistência, fluência, massa e ins
 | Folga vertical painéis → topo da base fixa | 6.0 | ≥ 5 mm | ✅ | ponta inferior dos painéis em Z = 85.0; topo da base fixa medido em Z = 79.0 |
 | Base fixa + brim cabe na mesa | 296.0 – 296.0 | ≤ [300.0, 300.0] mm (X e Y) | ✅ | imprime invertida, teto na mesa |
 | Abas de grampo com furo livre | True | livre | ✅ | na base fixa |
+| Variante 04V: cada setor + brim cabe na mesa | [214.0, 83.0] – [214.0, 82.8] – [214.0, 83.0] – [214.0, 83.0] | ≤ [220.0, 220.0] mm (X e Y) | ✅ | variante (a 04 inteira continua a principal); 4 setores deitados com a corda em X, brim de 8 mm |
+| Variante 04V: fora das juntas é a mesma base fixa | 0.0 | ≤ 0,02 mm | ✅ | 4488 raios a ≥ 5° dos cortes (33.75, 123.75, 213.75, 303.75°), comparados com a 04 inteira |
+| Variante 04V: juntas não alteram a face externa | 0.0 | ≤ 0,02 mm | ✅ | placas e macho por dentro da casca |
+| Variante 04V: setores vizinhos não se interpenetram | 0.0001 – 0.0002 – 0.0 – 0.0 | ≤ 0,1 mm³ em cada junta | ✅ | interseção booleana na posição de montagem; macho com 0.2 mm de folga na fêmea |
+| Variante 04V: furos, cabeças e porcas das juntas livres | 12 – 12 – 12 | 12 de 12 nos três | ✅ | 3 x M3 x 10 cabeca cilindrica + porca M3 por junta (12 + 12 no total) |
+| Variante 04V: placas livres do palco e da bandeja | 2.857 – 2.257 – 4.0 – 20.4 | ≥ 1,5 mm (aro, aletas, degrau, bandeja) | ✅ | palco deslocado 4.24 mm na diagonal; bandeja sondada nos cortes até r = 97.6 |
+| Enrolamento por raios — setores 04V | 0 – 0 | 0 trechos com enrolamento ∉ {0,1} · 0 lâminas < 0,02 mm | ✅ | 17488 raios, passo 3.0 mm; massas [116.4, 114.65, 116.4, 116.4] g contra 425.8 g da 04 inteira |
 | Translação do palco abaixo da faixa de giro (estimativa) | 4.38 | ≤ 5.0 Hz (metade de 600 RPM) | ✅ | haste de 1.5 mm, massa móvel 0.95 kg, 0.72 N/mm; crítica em 263 RPM. Não medido |
 | Modo combinado balanço + torre acima de 2× (estimativa) | 89.3 | ≥ 66 Hz (2 × 1800 RPM, com 10% de margem) | ✅ | balanço e flexão da torre em série; 3× cruza este modo perto de 1786 RPM: se o ensaio de impacto der menos de 95 Hz, limitar a 1643 RPM |
 | Balanço (rocking) do palco acima de 1× (estimativa) | 105.2 | ≥ 39 Hz (1,3 × 1800 RPM) | ✅ | hastes em série com as aletas; 0.044° de inclinação por 10 N no rotor. Torre acima das aletas: 169 Hz. Não medido |
@@ -78,4 +85,4 @@ Consulte `FISICA.json` e os bloqueadores de resistência, fluência, massa e ins
 | Tensão de flexão da haste no batente (estimativa) | 9.1 | ≤ 12 MPa | ✅ | E = 1900 MPa assumido; tração pelo peso 0.52 MPa |
 | Braço da aranha: flexão vertical com o eixo inclinado (estimativa) | 2.7 – 3.1 – 3.5 – 9.7 | ≤ 12 MPa a 10° em todas as seções (r = 47.5, 60, 73.5, 77 mm), 1800 RPM, painel de 45 g | ✅ | seções medidas na malha; a pior é r = 77.0 (módulo resistente 66 mm³): a espiga 11 × 6 dentro do painel é o limite. Sem concentração de tensão nem propriedades FDM |
 
-**Resultado:** 69 de 69 critérios atendidos.
+**Resultado:** 76 de 76 critérios atendidos.

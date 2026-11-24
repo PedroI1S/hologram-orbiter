@@ -93,7 +93,16 @@ Sequência da pilha sobre o cubo (sem rebaixo):
    - Na saída pelo entalhe da pista da base fixa (`168,75°`, largura `14 × 10 mm`),
      deixar uma **laçada frouxa** entre o palco e a casca para não adicionar
      rigidez paralela às hastes flexíveis.
-4. **Montagem do paralelogramo:**
+4. **Base fixa em setores (só na variante `04V`), antes de tudo:**
+   - Apoiar os 4 setores **de cabeça para baixo** (teto na mesa) sobre uma
+     superfície plana: os tetos coplanares deixam os 8 assentos das hastes no
+     mesmo plano. O macho em V de cada setor entra na fêmea do vizinho.
+   - Em cada junta, `3 × M3 × 10` + porca: porca no sextavado do setor que termina
+     no corte, cabeça no setor seguinte. Aperto pela abertura de baixo; o
+     parafuso de cima (`Z = 62`) pede chave Allen `2,5` de haste longa.
+   - Apertar as 4 juntas só depois de todas encostadas, conferir com régua que a
+     pista não ficou em degrau e só então desvirar a base.
+5. **Montagem do paralelogramo:**
    - Prender as **8 hastes `1,5 × 1,5 mm` (`08`)** primeiro nos assentos do
      palco (`05`) e depois no anel superior da base fixa (`04`) usando
      `16 × M3 × 10` e porcas M3 (acesso pelas janelas superiores e furos `Ø7` na

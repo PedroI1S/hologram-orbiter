@@ -61,6 +61,15 @@ class ParameterTests(unittest.TestCase):
         failed = [c['criterio'] for c in self.acceptance(self.raw) if not c['passa']]
         self.assertIn('Base fixa + brim cabe na mesa', failed)
 
+    def test_split_frame_variant_is_checked_against_its_own_bed(self):
+        # A variante 04V cabe na mesa de 220; a 04 inteira continua exigindo a de 300.
+        self.raw['fdm_rules']['printer_bed_mm'] = [250, 300]
+        failed = [c['criterio'] for c in self.acceptance(self.raw) if not c['passa']]
+        self.assertNotIn('Variante 04V: cada setor + brim cabe na mesa', failed)
+        self.raw['base_tower']['suspension']['split_frame']['target_bed_mm'] = [210, 220]
+        failed = [c['criterio'] for c in self.acceptance(self.raw) if not c['passa']]
+        self.assertIn('Variante 04V: cada setor + brim cabe na mesa', failed)
+
     def test_stricter_panel_mass_limit_rejects_current_geometry(self):
         self.raw['panel']['mass_limit_assembled_g'] = 40
         failed = [c['criterio'] for c in self.acceptance(self.raw) if not c['passa']]

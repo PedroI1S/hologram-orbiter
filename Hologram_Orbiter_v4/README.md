@@ -36,6 +36,7 @@ Principais alterações estruturais e mecânicas incorporadas nesta revisão:
 | Três painéis ABS na mesma mesa | `exports/stl/02_painel_LED_ABS_3x_mesma_mesa.stl` | 1 lote |
 | Tampa da baia PETG (`Ø84 × 5 mm`, 6 copos de balanceamento) | `exports/stl/03_tampa_baia_PETG.stl` | 1 |
 | Base fixa PETG (`Ø280 mm`, batentes/EVA, abas de grampo; **imprimir invertida**) | `exports/stl/04_base_fixa_PETG_imprimir_invertida.stl` | 1 |
+| **Variante 04V** — a mesma base fixa em 4 setores para mesa `< 300 mm` (`198 × 67 mm` cada; setor 2 com a saída do cabo; `12 × M3 × 10` + porca) | `exports/stl/04V_base_fixa_setor_{1..4}de4_PETG_imprimir_invertida.stl` | 1 de cada, **em vez** da `04` |
 | Palco suspenso + 8 aletas + torre maciça `Ø40` + ganchos + pás amortecedor (PETG) | `exports/stl/05_palco_torre_PETG.stl` | 1 |
 | Suporte do ímã PETG (arco afastado `r_int 19,6` p/ `Ø35`, dois `M4×20`) | `exports/stl/06_suporte_ima_PETG.stl` | 1 |
 | Haste flexível PETG `1,5 × 1,5 mm` (avulsa / reposição) | `exports/stl/08_haste_flexivel_macia_1p5_1x.stl` | reposição |
@@ -53,7 +54,7 @@ Principais alterações estruturais e mecânicas incorporadas nesta revisão:
 | Renders de inspeção (31 vistas incluindo suspensão, hastes e baia) | `exports/preview/*.png` | — |
 | Parâmetros (fonte de verdade única) | `CAD/parameters.json` | — |
 | Gerador e sondagem / física | `CAD/generate.py`, `CAD/probe.py`, `CAD/physics.py` | Blender 5.x + NumPy |
-| Critérios de aceitação (`69/69`), medidos na malha | `reports/ACEITACAO.md` | automático |
+| Critérios de aceitação (`76/76`), medidos na malha | `reports/ACEITACAO.md` | automático |
 | Relatórios e validação independente STL | `reports/{RELATORIO_VALIDACAO.md,FISICA.json,geometry_report.json,stl_validation.json}` | automático |
 
 A tampa do cilindro de contenção (antiga peça 07) continua desativada
@@ -85,7 +86,7 @@ publicado. Use `--parameters caminho.json` para testar variações, ou
 - [`reports/RELATORIO_VALIDACAO.md`](reports/RELATORIO_VALIDACAO.md): massas CAD,
   seções dos braços da aranha, dinâmica da suspensão, acionamento `AX-2810Q` e
   cotas Z globais.
-- [`reports/ACEITACAO.md`](reports/ACEITACAO.md): 69/69 critérios geométricos e
+- [`reports/ACEITACAO.md`](reports/ACEITACAO.md): 76/76 critérios geométricos e
   de sondagem por raios.
 - [`reports/FISICA.json`](reports/FISICA.json): memória numérica reproduzível
   (cargas, frequências da suspensão, amortecedor a óleo, corrente/temperatura e

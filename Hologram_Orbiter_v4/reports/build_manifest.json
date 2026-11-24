@@ -1,15 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-11-14T19:29:03.699705+00:00",
+  "generated_at_utc": "2026-11-24T19:31:14.782039+00:00",
   "inputs": {
     "parameters": {
       "path": "/Users/pedro/Documents/8_Semestre/OficinaDeIntegracao/Hologram_Orbiter_v4/CAD/parameters.json",
-      "sha256": "5203777fa5f76a1ebf9fb5c83a5dfe2eaa3fffaf7b38efb971f79bdf805e7e35"
+      "sha256": "141c03364cc23f60d50ea77589dbcc44de85ccd3e6840ffe5cf98b1674fad2b8"
     },
     "code": [
       {
         "path": "scripts/build.sh",
         "sha256": "744fa1f81dc7390fb2785b0a4c5962e3c93cd7cfd5f2afa6750ae1af134bf2b5"
+      },
+      {
+        "path": "scripts/bucha_teste.py",
+        "sha256": "5372f014d922d110eb3e73c355d0142f6864274d35d1825d2fe4c78737bcf563"
       },
       {
         "path": "scripts/build.py",
@@ -29,11 +33,11 @@
       },
       {
         "path": "scripts/validate_stl.py",
-        "sha256": "bb63a007e447995ebb2cd04d2dc1639a1677ead2da3b09addb5a04348ed47b2c"
+        "sha256": "303184c745523d23b27574e66aa35f126cc30ee0b0670bcdc8fbd408cb43ee84"
       },
       {
         "path": "CAD/generate.py",
-        "sha256": "84cff4fcc21d5e66b8c8fb33760ae8a15e290b2af43f7db23453e03d713b2e48"
+        "sha256": "49d52cb0b39fb883c3b8d916755bd74c10a155d4820fded393021c91c885488c"
       },
       {
         "path": "CAD/parameters.py",
@@ -58,187 +62,187 @@
   "artifacts": [
     {
       "path": "exports/fonte/Hologram_Orbiter_v4.blend",
-      "sha256": "0fd8298c8d0abefcd87be344c58efea155765f11fa95bb3f0322503f00575e58",
-      "bytes": 2422995,
+      "sha256": "6f96179d45891d8487f23436562787d8687ae792abc03f392f09e519c61b78ce",
+      "bytes": 2670734,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_baixo.png",
-      "sha256": "70bcbfb8364ab34481a831afae5dcd6ee12dd1703832be0587c2fc85b8a1e3bc",
+      "sha256": "c49f1cae99d5d59027200fda2ed2a86ab25ac039110684acae176a8e70e6de16",
       "bytes": 998641,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_baixo_perspectiva.png",
-      "sha256": "53351c8fbbfa1e4fb16becf9d8c4ea58c273c30bbe1a60440886495ebc949caa",
+      "sha256": "6dc295cd7f441e49395b89b59754124f9e50f42ac01e74e1324e9f656d1aacf2",
       "bytes": 1120577,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_berco.png",
-      "sha256": "f114543aa936bb3a158b325c1c6ed9db22a2db0b4032d50cdfc9d6128355baf9",
+      "sha256": "c3da67a6292d7087d05df28436870455567df4843a3aba1bf0ed288ba72ab62b",
       "bytes": 1674913,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_entrada_fios.png",
-      "sha256": "6ca9078b484812ec8a6f14651fd6901db27745246dfb20093443bc40a5ad1445",
+      "sha256": "5abdd11c3330d75f635051dc553955839808351124fcd3235dd856d27063a2de",
       "bytes": 1512597,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_perspectiva.png",
-      "sha256": "bf142049f54e429d80f99364dab673f8de9c5937f583fd787d9ac84b49989148",
+      "sha256": "ffe0240236b65045ff70c1d5f871afb9169501f75fb858022c6f8c2354a79c76",
       "bytes": 1095854,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_raiz_fiacao.png",
-      "sha256": "dac83db901a4ba8bacaf5aa002007f292161c4513492c745467db3258c30c5a4",
+      "sha256": "94f19550672a315f008bbc1c5455e0833ff1dd80dc80fd5cdfef1c721e0ceba8",
       "bytes": 1556606,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_raiz_gusset.png",
-      "sha256": "b3b142676a1b733a4a2eaf84ad007cff73159471bfcfe0c028ddaf6aa5f09afb",
+      "sha256": "8f3059a6aad1ae17f5259111212c1d544fce18bcb461505f30cec4673e0603e4",
       "bytes": 1395844,
       "preserved": false
     },
     {
       "path": "exports/preview/aranha_topo.png",
-      "sha256": "305eb5d5e0f894e4b0efc02a0b167466a12e8b1d6ef7db990193ffc6c0a833da",
+      "sha256": "4aae16519f41e812a4d4538484f038774f410cd774659959f69dafa23a7ba344",
       "bytes": 1029821,
       "preserved": false
     },
     {
       "path": "exports/preview/base_fixa_batente_eva.png",
-      "sha256": "1560d6f98e12a7fae59ed61c8ba5f66b0f804b7fefae26f04ef6ad5461bf5113",
+      "sha256": "5718b06d4736c5b33a4aa7028c8f9d86a1a6bb7f4041c7f399b6fe789ecf94ee",
       "bytes": 1297422,
       "preserved": false
     },
     {
       "path": "exports/preview/base_fixa_como_impressa.png",
-      "sha256": "368878449c9077f71ac6efc0f786dcd3481c1873f0795875882976788bed9a4e",
+      "sha256": "031a89423bb2e56e590331ff09196b2b81bf06ae31b1bd760826e4ead3121eb5",
       "bytes": 1023671,
       "preserved": false
     },
     {
       "path": "exports/preview/base_fixa_janela_assento.png",
-      "sha256": "646d0033e534097457899bfde18082d96f991c3dcefecaac9cad3938ef078b15",
+      "sha256": "d83fa50d58f9730a95b28592ac7b0110e03cde2db2d9d41cf8b3ea5d729b30f6",
       "bytes": 1499477,
       "preserved": false
     },
     {
       "path": "exports/preview/base_fixa_topo.png",
-      "sha256": "91f7c86bc0d4fc82c1598b75b5b1b5403aa7cfbbdb8b2d34dc1e9ee1e5a5e9ea",
+      "sha256": "a187db46b266eead9b512f5f4e4f38215570e3da29e5a04f83637608515ae69b",
       "bytes": 1097394,
       "preserved": false
     },
     {
       "path": "exports/preview/cupom_canal_led.png",
-      "sha256": "12298019234eac7e93842fa61a368ea02275697cf74da8dc1df7ced004d63912",
+      "sha256": "8426bdf3bc93ebebcb1aabb8dc3758488f7a0fa72136e05ff0899018927db514",
       "bytes": 1389339,
       "preserved": false
     },
     {
       "path": "exports/preview/cupom_canal_led_secao.png",
-      "sha256": "1b37f4003c0234242e59f51bfe3d48e35dece170b2f43b9e32ea3301e6ccb842",
+      "sha256": "1a67c9f55431d0ae8e91be2802d7a9ba586267ae072a7af3c50f63044b6e0c7b",
       "bytes": 1341774,
       "preserved": false
     },
     {
       "path": "exports/preview/hastes_8x.png",
-      "sha256": "09fc5186554f5480dfaf1f42948160f3b08cfa4140eee137cb51991e74d61a6a",
+      "sha256": "38d70e8084120f3035a458c50fb3b1e61ecbef37e8807c7a7e1ff8e764caf705",
       "bytes": 1121886,
       "preserved": false
     },
     {
       "path": "exports/preview/montagem.png",
-      "sha256": "99c708889f28d19fb0cd68e3873e31b662a071fbac37e06a6a6382f5fafb5e5f",
-      "bytes": 1567460,
+      "sha256": "2345f0c266093a8a05e6dcf3804468fc6fd02fd7f0846f27ea8d97021d5c288e",
+      "bytes": 1565881,
       "preserved": false
     },
     {
       "path": "exports/preview/montagem_baia.png",
-      "sha256": "dffd3505340d7f8498d80d5b6955029322a156acfcac937af0a233bc643984aa",
-      "bytes": 1721515,
+      "sha256": "9a3157f5a1958e0f928b0c6625b3778371bdcac8fada40786143940add9f53d2",
+      "bytes": 1722587,
       "preserved": false
     },
     {
       "path": "exports/preview/painel_boss_cauda.png",
-      "sha256": "056069131250f902fcb703555810e8c3ea598b8039e5854d42c0d77ee503f792",
+      "sha256": "dd170acfcba6f0406d0e6e76c2a0e6ebe3e667eab29c109f73afb73f3984c941",
       "bytes": 1414785,
       "preserved": false
     },
     {
       "path": "exports/preview/painel_boss_face_contato.png",
-      "sha256": "c1b9e0e40e6372a6f4f20a4f5382387992f4ecf6598aaf1efd3cfe686be28d85",
+      "sha256": "809d2546e50ea7223ad87ccbcdef86bd791af0bbcb30c6ea817978c58b4b89ac",
       "bytes": 1303064,
       "preserved": false
     },
     {
       "path": "exports/preview/painel_boss_lado.png",
-      "sha256": "e00632cce36f3b84ba117517a2a96301df35d31917c26199e604796976e386ed",
+      "sha256": "fbd5bd6a2bc93bdf07c42b9efba175c53a95d611c92bd4ec7c19d606bd993ed6",
       "bytes": 1091254,
       "preserved": false
     },
     {
       "path": "exports/preview/painel_boss_nariz.png",
-      "sha256": "8484ebfcd70742e3cac2334f690850bc1efe386d5521422426abe0b953140c97",
+      "sha256": "149a88ef89d9ca0731efab1a5ad1c43df8e5f4b37689eef21848f0768972928d",
       "bytes": 1383615,
       "preserved": false
     },
     {
       "path": "exports/preview/painel_completo.png",
-      "sha256": "ccaca67f1f26b9927b49c44055868e78e76cdc4addc03231c53b90c1dadd6c61",
+      "sha256": "2458c7fbed52d9d8d07e57f8a160c83ffe2c6b0673fbbab002cd9d89132ef648",
       "bytes": 838532,
       "preserved": false
     },
     {
       "path": "exports/preview/painel_ponta_inferior_canal.png",
-      "sha256": "5b5760c22a4c948d39d634fdd2587e015f081fe4968f40cf3909ac9e4cd440cc",
+      "sha256": "a942e704e141f955703535ca994df07e53de14d75d4192c070aab40d6160396d",
       "bytes": 1297399,
       "preserved": false
     },
     {
       "path": "exports/preview/palco_aro_assento.png",
-      "sha256": "682d1ff175a34267d1f74901e48a1bf384a97277277733aad231888abfd9ba9d",
+      "sha256": "acd51c8459cf0c0c5d929eb706c8795ca689449826686bc9e64ed5a43aab6001",
       "bytes": 1437440,
       "preserved": false
     },
     {
       "path": "exports/preview/palco_flange_superior.png",
-      "sha256": "32df49de4f8b117105730fff4cb35de3e33692a287d4b26ee3986f5b3d9c71a5",
+      "sha256": "826722a898308e832d4752e6249fe377215749321fa5fab8fc4c4d740f5fdf38",
       "bytes": 1198342,
       "preserved": false
     },
     {
       "path": "exports/preview/palco_perspectiva.png",
-      "sha256": "c24e10f3edfd92ce7dcce1209ff7c64fe00581f2530fd349cf1cdbdbfaacccb9",
+      "sha256": "791b5eef63be945e82dcb32df30ced6ff7ddc9a18f6ff5d074d4f294dde3358f",
       "bytes": 1050398,
       "preserved": false
     },
     {
       "path": "exports/preview/palco_topo.png",
-      "sha256": "3060aa11fcfce4bad60ebbf35fc395c2d3f3a06d91bc03a158b40e673cb0c0a5",
+      "sha256": "2ef5683c3f819ca4bb6e4aad4d339a601bcb64d697b235a9bdfeca4dd20e5a90",
       "bytes": 1060242,
       "preserved": false
     },
     {
       "path": "exports/preview/suporte_ima.png",
-      "sha256": "d7b83a9674e6a93b1fcfd5d628ee99e67303efe3b06c66860ca03c97eee1b21d",
+      "sha256": "dd0493990d081358778712644317604e26d85ccec604ecb1b0e65fa7ed24fc89",
       "bytes": 1066503,
       "preserved": false
     },
     {
       "path": "exports/preview/suporte_ima_topo.png",
-      "sha256": "ee5442387763cfbcb71c175b3528158afe1b9708173898f9b15797967a9b155e",
+      "sha256": "861cb618806a9332c9a544496d77ceee93cac1d76fb9765f366e346cdc1a8411",
       "bytes": 890215,
       "preserved": false
     },
     {
       "path": "exports/preview/tampa_topo.png",
-      "sha256": "90172707d34cbc4bf8e1fd4d25724cf43a84ddfb325ac79826bada36f82b4463",
+      "sha256": "64cadd4dbde5f5f24ca34de43dd5610042c6704cd371438fc0996a2148a17d6f",
       "bytes": 1597193,
       "preserved": false
     },
@@ -264,6 +268,30 @@
       "path": "exports/stl/03_tampa_baia_PETG.stl",
       "sha256": "52255210408f0d6dcb9305bc7d0d1b41eea37454d5ce96226eb27b52f49de23e",
       "bytes": 327484,
+      "preserved": false
+    },
+    {
+      "path": "exports/stl/04V_base_fixa_setor_1de4_PETG_imprimir_invertida.stl",
+      "sha256": "7c34ed5e4f091e8e9b587100ae529ab4671b324138e8de8667b1814304aeedbb",
+      "bytes": 168384,
+      "preserved": false
+    },
+    {
+      "path": "exports/stl/04V_base_fixa_setor_2de4_PETG_imprimir_invertida.stl",
+      "sha256": "a31beec2d1ce27ab0fcf2311b57ca3451c7fdb256f6bb16b15512f5ad8248d9b",
+      "bytes": 168084,
+      "preserved": false
+    },
+    {
+      "path": "exports/stl/04V_base_fixa_setor_3de4_PETG_imprimir_invertida.stl",
+      "sha256": "7545f6ecd9670c8cb3606196301021ae0fa8e79fafd50cb710b8d1a4c1891cc2",
+      "bytes": 165884,
+      "preserved": false
+    },
+    {
+      "path": "exports/stl/04V_base_fixa_setor_4de4_PETG_imprimir_invertida.stl",
+      "sha256": "51e7a3457d55d60f9392ac5904f28a27246a135c0657d970023fd093228eceea",
+      "bytes": 166184,
       "preserved": false
     },
     {
@@ -340,8 +368,8 @@
     },
     {
       "path": "reports/ACEITACAO.md",
-      "sha256": "3f2b2c5bed344b2281b3836bd41266b799c3c17a42b69c6af5cd0ff918f4d9b8",
-      "bytes": 11880,
+      "sha256": "d557840edb6cb4b03afbedf718b901ab285aefd17831c71662fcfa3f84423ab9",
+      "bytes": 13258,
       "preserved": false
     },
     {
@@ -352,20 +380,20 @@
     },
     {
       "path": "reports/RELATORIO_VALIDACAO.md",
-      "sha256": "9c7fd0225efc2a8a8ec14003e1d2b945d3177c1058f682fa2756b870f0f10d61",
-      "bytes": 4179,
+      "sha256": "d7e0e3b8e08a7cfba51654caf60a77ac3f23eb99604e1c0e27af3e1419ff1291",
+      "bytes": 4432,
       "preserved": false
     },
     {
       "path": "reports/geometry_report.json",
-      "sha256": "b3429bee1e58a1a9f30d0f4bef7a00717a0ae912b2992db3a97501fa29da188d",
-      "bytes": 73986,
+      "sha256": "97a630e884e0445fa8910ac00aab55e16c85b832a67d20033f9ac8cde643d37a",
+      "bytes": 80501,
       "preserved": false
     },
     {
       "path": "reports/stl_validation.json",
-      "sha256": "30c0e0bc28eec9d3ccd97471cde304671c0c52a26bfdf0db61d7b7c2748dbd07",
-      "bytes": 14136,
+      "sha256": "3732217e954a138d5105114e3bb049b1d36ac9e8541b9c5816eee9aedc0b7d75",
+      "bytes": 17898,
       "preserved": false
     },
     {

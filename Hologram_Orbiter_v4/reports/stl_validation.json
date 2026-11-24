@@ -6,6 +6,10 @@
       "02_painel_LED_ABS_1x.stl",
       "02_painel_LED_ABS_3x_mesma_mesa.stl",
       "03_tampa_baia_PETG.stl",
+      "04V_base_fixa_setor_1de4_PETG_imprimir_invertida.stl",
+      "04V_base_fixa_setor_2de4_PETG_imprimir_invertida.stl",
+      "04V_base_fixa_setor_3de4_PETG_imprimir_invertida.stl",
+      "04V_base_fixa_setor_4de4_PETG_imprimir_invertida.stl",
       "04_base_fixa_PETG_imprimir_invertida.stl",
       "05_palco_torre_PETG.stl",
       "06_suporte_ima_PETG.stl",
@@ -158,6 +162,150 @@
       "ray_winding": {
         "pitch_mm": 0.7,
         "rays": 16714,
+        "bad_winding_segments": 0,
+        "thin_solid_segments": 0,
+        "examples": []
+      },
+      "coincident_opposite_face_pairs": 0,
+      "winding_clean": true,
+      "expected_connected_components": 1,
+      "component_count_ok": true
+    },
+    {
+      "file": "04V_base_fixa_setor_1de4_PETG_imprimir_invertida.stl",
+      "triangle_count": 3366,
+      "dimensions_mm": [
+        197.9899,
+        67.0266,
+        78.9999
+      ],
+      "bounds_min_mm": [
+        -98.9949,
+        72.9734,
+        0.0
+      ],
+      "bounds_max_mm": [
+        98.9949,
+        140.0,
+        78.9999
+      ],
+      "signed_volume_cm3": 91.652,
+      "degenerate_triangles": 0,
+      "non_two_manifold_edges": 0,
+      "connected_components": 1,
+      "watertight": true,
+      "outward_orientation": true,
+      "ray_winding": {
+        "pitch_mm": 1.65,
+        "rays": 12737,
+        "bad_winding_segments": 0,
+        "thin_solid_segments": 0,
+        "examples": []
+      },
+      "coincident_opposite_face_pairs": 0,
+      "winding_clean": true,
+      "expected_connected_components": 1,
+      "component_count_ok": true
+    },
+    {
+      "file": "04V_base_fixa_setor_2de4_PETG_imprimir_invertida.stl",
+      "triangle_count": 3360,
+      "dimensions_mm": [
+        197.9899,
+        66.7974,
+        78.9999
+      ],
+      "bounds_min_mm": [
+        -98.9949,
+        72.9734,
+        0.0
+      ],
+      "bounds_max_mm": [
+        98.9949,
+        139.7708,
+        78.9999
+      ],
+      "signed_volume_cm3": 90.2742,
+      "degenerate_triangles": 0,
+      "non_two_manifold_edges": 0,
+      "connected_components": 1,
+      "watertight": true,
+      "outward_orientation": true,
+      "ray_winding": {
+        "pitch_mm": 1.65,
+        "rays": 12737,
+        "bad_winding_segments": 0,
+        "thin_solid_segments": 0,
+        "examples": []
+      },
+      "coincident_opposite_face_pairs": 0,
+      "winding_clean": true,
+      "expected_connected_components": 1,
+      "component_count_ok": true
+    },
+    {
+      "file": "04V_base_fixa_setor_3de4_PETG_imprimir_invertida.stl",
+      "triangle_count": 3316,
+      "dimensions_mm": [
+        197.9899,
+        67.0266,
+        78.9999
+      ],
+      "bounds_min_mm": [
+        -98.995,
+        72.9734,
+        0.0
+      ],
+      "bounds_max_mm": [
+        98.9949,
+        140.0,
+        78.9999
+      ],
+      "signed_volume_cm3": 91.652,
+      "degenerate_triangles": 0,
+      "non_two_manifold_edges": 0,
+      "connected_components": 1,
+      "watertight": true,
+      "outward_orientation": true,
+      "ray_winding": {
+        "pitch_mm": 1.65,
+        "rays": 12737,
+        "bad_winding_segments": 0,
+        "thin_solid_segments": 0,
+        "examples": []
+      },
+      "coincident_opposite_face_pairs": 0,
+      "winding_clean": true,
+      "expected_connected_components": 1,
+      "component_count_ok": true
+    },
+    {
+      "file": "04V_base_fixa_setor_4de4_PETG_imprimir_invertida.stl",
+      "triangle_count": 3322,
+      "dimensions_mm": [
+        197.9899,
+        67.0266,
+        78.9999
+      ],
+      "bounds_min_mm": [
+        -98.9949,
+        72.9734,
+        0.0
+      ],
+      "bounds_max_mm": [
+        98.995,
+        140.0,
+        78.9999
+      ],
+      "signed_volume_cm3": 91.652,
+      "degenerate_triangles": 0,
+      "non_two_manifold_edges": 0,
+      "connected_components": 1,
+      "watertight": true,
+      "outward_orientation": true,
+      "ray_winding": {
+        "pitch_mm": 1.65,
+        "rays": 12737,
         "bad_winding_segments": 0,
         "thin_solid_segments": 0,
         "examples": []

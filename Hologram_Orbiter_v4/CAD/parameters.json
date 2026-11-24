@@ -1231,6 +1231,39 @@
         "flange_thickness": 2.0
       },
       "flange_cone_height": 10.0,
+      "split_frame": {
+        "enabled": true,
+        "note": "VARIANTE de 24/11/2026: a base fixa 04 inteira tem Ø280 e so cabe na mesa de 300 x 300 assumida em fdm_rules.printer_bed_mm (medicao 6 em aberto). A impressora de PETG tem mesa de 26 ou 28 cm. A variante corta a MESMA base em 4 setores de 90 graus, unidos por flanges internas com 3 x M3 x 10 + porca por junta. A peca 04 inteira continua sendo a principal; os setores sao exportados AO LADO dela (04V_*) e nao entram na montagem nem na fisica. Nenhuma outra peca muda.",
+        "count": 4,
+        "first_cut_azimuth_deg": 33.75,
+        "cut_note": "Cortes em 33,75 + 90k: no vao de ~12 graus entre o batente de 22,5 (bloco de 24 mm, +-5,2 graus) e o assento da haste de 45 (janela de 16 mm). Ficam longe das travas (67,5 + 90k), das abas de grampo (45 + 90k) e da saida do cabo (168,75, no setor 2). Os setores 1, 3 e 4 sao iguais; o 2 tem a saida do cabo.",
+        "flange": {
+          "thickness": 4.0,
+          "wall_bury": 1.0,
+          "low_inner_radius": 118.0,
+          "step_z": 18.0,
+          "high_inner_radius": 110.5,
+          "top_z": 78.0,
+          "note": "Uma placa radial de 4 mm de cada lado do corte, por dentro da casca, do pe (Z = 0) ao teto, enterrada 1 mm na parede. Abaixo de Z = 18 fica fora de r = 118 (aro do palco 110,9 + 3 x raiz de 2 de curso = 115,1); acima vai ate r = 110,5, colada ao anel superior (110,9), onde so ha as aletas do palco (r <= 104 + 4,2). Impressa invertida, a placa so estreita a cada camada: nao ha balanco."
+        },
+        "bolts": {
+          "positions_rz": [[122.5, 7.0], [119.5, 34.0], [114.0, 62.0]],
+          "hole_diameter": 3.4,
+          "nut_across_flats": 5.7,
+          "nut_pocket_depth": 2.5,
+          "screw": "3 x M3 x 10 cabeca cilindrica + porca M3 por junta (12 + 12 no total)",
+          "note": "Cabeca na placa do setor que comeca no corte; porca embutida (sextavado com vertice para cima na impressao) na placa do setor que termina nele. Pilha de 8 mm: o M3 x 10 atravessa a porca inteira. Aperto por baixo (a base e aberta embaixo), chave Allen 2,5 de haste longa para o de cima (Z = 62)."
+        },
+        "ridge": {
+          "inset_from_wall": 2.2,
+          "height": 1.2,
+          "clearance": 0.2,
+          "note": "Macho em V (flancos a 45 graus) ao longo da parede interna, do pe ao teto, no setor que comeca no corte; femea no vizinho com 0,2 mm de folga. Alinha os setores no raio; os parafusos fecham a tangente; montar com os tetos apoiados na mesma mesa plana (assentos das hastes coplanares, ver FIACAO_E_MONTAGEM)."
+        },
+        "target_bed_mm": [220.0, 220.0],
+        "target_bed_note": "Conferido contra a menor mesa em uso (Ender-3 V3 KE, 220 x 220) com o brim de fdm_rules: se cabe nela, cabe na de PETG de 26 ou 28 cm.",
+        "export_name": "04V_base_fixa_setor_{index}de{count}_PETG_imprimir_invertida.stl"
+      },
       "oil_damper": {
         "enabled": true,
         "azimuths_deg": [

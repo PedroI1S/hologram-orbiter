@@ -5,7 +5,7 @@ Gerado por CAD/generate.py na mesma execução de geometry_report.json e FISICA.
 
 ## Geometria
 
-Critérios: 69/69. Ver ACEITACAO.md para requisitos e cobertura.
+Critérios: 76/76. Ver ACEITACAO.md para requisitos e cobertura.
 A validação dos STL exportados aparece em stl_validation.json; o build só publica se ela também passar.
 
 | Peça | Massa CAD (g) | Dimensões (mm) | Triângulos |
@@ -19,6 +19,10 @@ A validação dos STL exportados aparece em stl_validation.json; o build só pub
 | flexure_macia_1p5 | 1.33 | [4.0, 12.0, 75.0] | 280 |
 | lock_spacer | 1.45 | [12.0, 12.0, 24.8] | 512 |
 | oil_cup | 30.92 | [231.312, 231.312, 9.5] | 2890 |
+| base_frame_split_1 | 116.4 | [195.16, 82.665, 79.0] | 3366 |
+| base_frame_split_2 | 114.65 | [82.665, 195.16, 79.0] | 3360 |
+| base_frame_split_3 | 116.4 | [195.16, 82.665, 79.0] | 3316 |
+| base_frame_split_4 | 116.4 | [82.665, 195.16, 79.0] | 3322 |
 | joint_coupon | 10.07 | [58.0, 24.0, 12.0] | 60 |
 | led_coupon | 3.53 | [8.0, 30.0, 30.0] | 154 |
 | motor_plate_reference_aluminium | 18.48 | [60.0, 60.0, 2.0] | 3520 |

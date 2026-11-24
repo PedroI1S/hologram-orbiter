@@ -76,6 +76,10 @@ if susp.get('enabled'):
         names[overrides['lock_spacer']]=len(susp['lock']['azimuths_deg'])
     if susp.get('oil_damper',{}).get('enabled'):
         names[overrides['oil_tray']]=1
+    split=susp.get('split_frame') or {}
+    if split.get('enabled'):
+        for i in range(1,int(split['count'])+1):
+            names[split['export_name'].format(index=i,count=int(split['count']))]=1
 if os.environ.get('BUILD_TEST_FAIL')=='inventory':
     names.pop('C01_cupom_junta.stl')
 for name,count in names.items():

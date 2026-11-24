@@ -146,6 +146,10 @@ def expected_stl_files(parameters: dict) -> set[str]:
             result.add(overrides["lock_spacer"])
         if suspension.get("oil_damper", {}).get("enabled"):
             result.add(overrides["oil_tray"])
+        split = suspension.get("split_frame") or {}
+        if split.get("enabled"):
+            for index in range(1, int(split["count"]) + 1):
+                result.add(split["export_name"].format(index=index, count=int(split["count"])))
     return result
 
 
