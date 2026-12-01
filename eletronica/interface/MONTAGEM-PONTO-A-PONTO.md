@@ -59,7 +59,7 @@ O 74AHCT125 possui 4 buffers independentes de saída Tri-State com entradas ativ
                          74AHCT125 (DIP-14)
                            ┌──────∪──────┐
           (1/OE)    GND ───┤ 1        14 ├── +5V     (VCC)
-       (GPIO4)  CLK_3V3 ───┤ 2        13 ├── GND     (4/OE)
+       (GPIO10) CLK_3V3 ───┤ 2        13 ├── GND     (4/OE)
   (R6,R10,R11)  CLK_BUF ───┤ 3        12 ├── D2_3V3  (GPIO7)   [R9: 10k → GND]
           (2/OE)    GND ───┤ 4        11 ├── D2_5V   (Painel 3 DATA)
        (GPIO6)   D0_3V3 ───┤ 5        10 ├── GND     (3/OE)
@@ -69,7 +69,7 @@ O 74AHCT125 possui 4 buffers independentes de saída Tri-State com entradas ativ
 ```
 
 ### Mapeamento dos 4 Canais:
-1. **Canal 1 (CLK Comum):** Entrada pino 2 (GPIO4) $\rightarrow$ Saída pino 3 $\rightarrow$ Divide em 3 vias com $33\ \Omega$ cada (R6, R10, R11).
+1. **Canal 1 (CLK Comum):** Entrada pino 2 (GPIO10) $\rightarrow$ Saída pino 3 $\rightarrow$ Divide em 3 vias com $33\ \Omega$ cada (R6, R10, R11).
 2. **Canal 2 (DATA Painel 1):** Entrada pino 5 (GPIO6) $\rightarrow$ Saída pino 6 $\rightarrow$ DATA Painel 1.
 3. **Canal 3 (DATA Painel 2):** Entrada pino 9 (GPIO5) $\rightarrow$ Saída pino 8 $\rightarrow$ DATA Painel 2.
 4. **Canal 4 (DATA Painel 3):** Entrada pino 12 (GPIO7) $\rightarrow$ Saída pino 11 $\rightarrow$ DATA Painel 3.
@@ -85,7 +85,7 @@ Para organizar a fiação e evitar confusão, etiquete as pontas dos fios com c�
 | **Alimentação** | 1 | **+5V** | Barramento Estrela 5 V (Buck) | Barramento +5V (Pino 14) |
 | | 2 | **GND** | Barramento Estrela GND (Buck) | Barramento GND Comum |
 | **ESP32-C3** | 3 | **3V3_MCU** | Pino 3V3 do ESP32-C3 | Topo do resistor R3 (Pull-up Hall) |
-| | 4 | **GPIO4** | Pino GPIO4 do ESP32-C3 | Pino 2 de U1 (CLK) |
+| | 4 | **GPIO10** | Pino GPIO10 do ESP32-C3 | Pino 2 de U1 (CLK) |
 | | 5 | **GPIO6** | Pino GPIO6 do ESP32-C3 | Pino 5 de U1 (D0) |
 | | 6 | **GPIO5** | Pino GPIO5 do ESP32-C3 | Pino 9 de U1 (D1) |
 | | 7 | **GPIO7** | Pino GPIO7 do ESP32-C3 | Pino 12 de U1 (D2) |

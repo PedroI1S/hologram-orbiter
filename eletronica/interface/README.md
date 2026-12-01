@@ -21,7 +21,7 @@ A placa nua é cotada pelo Gerber; a montagem exige também BOM e Pick & Place. 
 
 | Função | Ligação |
 |---|---|
-| CLK comum | GPIO4 → U1 entrada 2 / saída 3 → R6, R10, R11 de 33 Ω → CLK de cada painel |
+| CLK comum | GPIO10 → U1 entrada 2 / saída 3 → R6, R10, R11 de 33 Ω → CLK de cada painel |
 | DATA painel 1 | GPIO6 → U1 entrada 5 / saída 6 → R7 de 0 Ω → painel 1 |
 | DATA painel 2 | GPIO5 → U1 entrada 9 / saída 8 → R12 de 0 Ω → painel 2 |
 | DATA painel 3 | GPIO7 → U1 entrada 12 / saída 11 → R13 de 0 Ω → painel 3 |
@@ -33,7 +33,7 @@ A placa nua é cotada pelo Gerber; a montagem exige também BOM e Pick & Place. 
 
 U1: SN74AHCT125DR, SOIC-14, entrada TTL e saída em 5 V. Não substituir por HC. Quatro canais usados; não sobram canais para clocks independentes. Um clock aciona três ramos com resistores série individuais, como na proposta local. Os resistores de DATA em 0 Ω permitem ajuste em bancada.
 
-GPIO10 fica reservado para a quarta linha do periférico quad, sem fio na interface. As linhas DATA **não são unidas entre si**; cada painel recebe seus próprios bits. Saídas superiores das fitas ficam sem retorno à interface.
+GPIO4 (antigo CLK, trocado pelo GPIO10 em 2026-12-01) fica livre, sem fio na interface. As linhas DATA **não são unidas entre si**; cada painel recebe seus próprios bits. Saídas superiores das fitas ficam sem retorno à interface.
 
 O ADC nominal vale 1,384 V a 5,8 V e 1,718 V a 7,2 V. Calibrar no firmware. O filtro deve permanecer próximo ao ADC eletricamente; manter o fio curto e acrescentar/reposicionar o capacitor junto ao C3 se a integração exigir. Este divisor mede a tensão e não desconecta a bateria.
 
@@ -41,7 +41,7 @@ O ADC nominal vale 1,384 V a 5,8 V e 1,718 V a 7,2 V. Calibrar no firmware. O fi
 
 | Grupo funcional | Pinos |
 |---|---|
-| J1 — C3 | 1:5V; 2:GND; 3:3V3 vindo do C3; 4:GPIO4; 5:GPIO6; 6:GPIO3; 7:GPIO0; 8:GPIO5; 9:GPIO7 |
+| J1 — C3 | 1:5V; 2:GND; 3:3V3 vindo do C3; 4:GPIO10; 5:GPIO6; 6:GPIO3; 7:GPIO0; 8:GPIO5; 9:GPIO7 |
 | J2 — Hall | 1:5V; 2:GND; 3:saída Hall |
 | J3 — painel 1 | 1:CLK; 2:DATA painel 1 |
 | J5 — painel 2 | 1:CLK; 2:DATA painel 2 |

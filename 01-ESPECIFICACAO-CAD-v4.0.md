@@ -291,7 +291,7 @@ necessidade de isolar ressonâncias de partida.
 |---|---|
 | Seção medida | **12,0 × 2,0 mm** (PCB 0,4 + 5050 1,6 mm) |
 | Passo / quantidade | 6,944 mm · **29 LEDs/painel** (87 totais, 201,4 mm/painel) |
-| Topologia de dados (v4.0) | **SPI Quad** — `CLK` compartilhado (`GPIO4` + resistores 33 Ω) e 3 linhas `DATA` independentes (`GPIO6, GPIO5, GPIO7`), sem retorno |
+| Topologia de dados (v4.0) | **SPI Quad** — `CLK` compartilhado (`GPIO10` + resistores 33 Ω) e 3 linhas `DATA` independentes (`GPIO6, GPIO5, GPIO7`), sem retorno |
 | Fiação por longarina | **4 condutores idênticos** por painel: `+5 V` e `GND` (AWG 24 em estrela) + `CLK` e `DATA` (AWG 28) |
 | Taxa de quadro (SPI Quad) | `32 + 29 × 32 + 32 ≈ 992 bits` por painel em paralelo (~`1/3` do tempo da cadeia serial v3.0) |
 

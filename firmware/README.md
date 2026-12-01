@@ -59,7 +59,7 @@ substituindo o teste antigo de ESP32 da base arquivado em
 
 | Sinal | ESP32-C3 | `74AHCT125` (U1) | Destino |
 |---|---|---|---|
-| `CLK` (comum) | `GPIO4` | pino `2 → 3` | `R6/R10/R11 (33 Ω)` → Painéis 1, 2 e 3 |
+| `CLK` (comum) | `GPIO10` | pino `2 → 3` | `R6/R10/R11 (33 Ω)` → Painéis 1, 2 e 3 |
 | `DATA P1` | `GPIO6` | pino `5 → 6` | Painel 1 |
 | `DATA P2` | `GPIO5` | pino `9 → 8` | Painel 2 |
 | `DATA P3` | `GPIO7` | pino `12 → 11` | Painel 3 |

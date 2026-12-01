@@ -37,7 +37,7 @@ Bateria 2S LiFe ── chave (tangencial) ── fusível 7,5 A ─┬─► div
  Painéis 1, 2 e 3 (+5 V e GND, AWG 24)                          ESP32-C3 (5V/GND), A3144 (VCC 5V) e 74AHCT125
 
 ESP32-C3 (3,3 V)                                     74AHCT125 (5 V)
-  GPIO4 (SPI CLK)  ──[R1 10k→GND]──► pino 2  →  pino 3 ──┬──[R6  33 Ω]──► Painel 1 CLK
+  GPIO10 (SPI CLK) ──[R1 10k→GND]──► pino 2  →  pino 3 ──┬──[R6  33 Ω]──► Painel 1 CLK
                                                          ├──[R10 33 Ω]──► Painel 2 CLK
                                                          └──[R11 33 Ω]──► Painel 3 CLK
   GPIO6 (DATA P1)  ──[R2 10k→GND]──► pino 5  →  pino 6 ─────────────────► Painel 1 DATA
@@ -75,7 +75,7 @@ de `0,5°` e `1,0°` entre painéis da v3.0.
 
 | Sinal | Pino | Ligações / nota |
 |---|---|---|
-| `SPI CLK` | **GPIO4** | entrada pino 2 do `74AHCT125` + pull-down `10 kΩ` → pino 3 → `3 × 33 Ω` |
+| `SPI CLK` | **GPIO10** | entrada pino 2 do `74AHCT125` + pull-down `10 kΩ` → pino 3 → `3 × 33 Ω` |
 | `DATA Painel 1` | **GPIO6** | entrada pino 5 do `74AHCT125` + pull-down `10 kΩ` → pino 6 |
 | `DATA Painel 2` | **GPIO5** | entrada pino 9 do `74AHCT125` + pull-down `10 kΩ` → pino 8 |
 | `DATA Painel 3` | **GPIO7** | entrada pino 12 do `74AHCT125` + pull-down `10 kΩ` → pino 11 |
@@ -83,7 +83,7 @@ de `0,5°` e `1,0°` entre painéis da v3.0.
 | `V_BAT` | **GPIO0 (ADC)** | divisor **`150 kΩ / 47 kΩ`** + **`100 nF`** ao GND no pino (`1,72 V` @ 7,2 V · `1,38 V` @ 5,8 V) |
 | `5V` / `3V3` / `GND` | pinos de alimentação | derivação da estrela (sem corrente de LEDs pelo C3) |
 
-*(GPIO10 fica livre caso seja necessário usar o 4º bit de um periférico SPI Quad
+*(Desde 2026-12-01 o CLK está no GPIO10; o GPIO4 fica livre caso seja necessário usar o 4º bit de um periférico SPI Quad
 por hardware no ESP-IDF/hal.)*
 
 ---

@@ -3,7 +3,7 @@
 //!
 //! | Sinal    | ESP32-C3 | U1 (74AHCT125) | Destino                    |
 //! |----------|----------|----------------|----------------------------|
-//! | CLK      | GPIO4    | 2 → 3          | R6/R10/R11 33 Ω → 3 painéis |
+//! | CLK      | GPIO10   | 2 → 3          | R6/R10/R11 33 Ω → 3 painéis |
 //! | DATA P1  | GPIO6    | 5 → 6          | Painel 1                   |
 //! | DATA P2  | GPIO5    | 9 → 8          | Painel 2                   |
 //! | DATA P3  | GPIO7    | 12 → 11        | Painel 3                   |
@@ -37,8 +37,9 @@ const NUM_LEDS: usize = 29;
 /// Brilho global APA102 (0..=31). A intensidade fina é feita no RGB.
 const BRIGHTNESS: u8 = 4;
 
-/// Meio período do clock em µs (~250 kHz, folgado para fios longos).
-const HALF_BIT_US: u32 = 1;
+/// Meio período do clock em µs (1 µs → até ~500 kHz; na prática menos, pelo tempo de chavear os pinos).
+/// `--features lento`: 50 µs (~10 kHz), para isolar problema de borda/sinal.
+const HALF_BIT_US: u32 = if cfg!(feature = "lento") { 50 } else { 1 };
 
 type Rgb = (u8, u8, u8);
 const APAGADO: Rgb = (0, 0, 0);
@@ -96,7 +97,7 @@ fn main() -> ! {
     let p = esp_hal::init(esp_hal::Config::default());
     let cfg = OutputConfig::default();
     let mut f = Fitas {
-        clk: Output::new(p.GPIO4, Level::Low, cfg),
+        clk: Output::new(p.GPIO10, Level::Low, cfg),
         data: [
             Output::new(p.GPIO6, Level::Low, cfg),
             Output::new(p.GPIO5, Level::Low, cfg),
@@ -107,11 +108,45 @@ fn main() -> ! {
     let d = Delay::new();
 
     println!(
-        "TESTE-FITAS-C3: CLK=GPIO4, P1=GPIO6, P2=GPIO5, P3=GPIO7, {NUM_LEDS} LEDs/painel, brilho {BRIGHTNESS}/31"
+        "TESTE-FITAS-C3: CLK=GPIO10, P1=GPIO6, P2=GPIO5, P3=GPIO7, {NUM_LEDS} LEDs/painel, brilho {BRIGHTNESS}/31"
     );
     f.todos(APAGADO);
     d.delay_millis(500);
 
+    // `--features apagado`: repete o quadro apagado para que uma fita ligada
+    // depois também apague (a HD107S guarda o último quadro recebido).
+    #[cfg(feature = "apagado")]
+    {
+        println!("MODO APAGADO: quadros pretos a cada 200 ms");
+        loop {
+            f.todos(APAGADO);
+            d.delay_millis(200);
+        }
+    }
+
+    // `--features sonda`: níveis estáticos lentos para seguir o sinal com
+    // multímetro (C3 0/3,3 V; saídas do U1 e pads da fita 0/5 V).
+    #[cfg(feature = "sonda")]
+    {
+        // CLK e DATA em oposição: distingue CI de DI trocados no pad da fita.
+        let mut clk_alto = false;
+        loop {
+            clk_alto = !clk_alto;
+            let (c, dd) = if clk_alto { (Level::High, Level::Low) } else { (Level::Low, Level::High) };
+            f.clk.set_level(c);
+            for pino in f.data.iter_mut() {
+                pino.set_level(dd);
+            }
+            println!(
+                "SONDA: CLK {} / DATA {}",
+                if clk_alto { "ALTO" } else { "BAIXO" },
+                if clk_alto { "BAIXO" } else { "ALTO" }
+            );
+            d.delay_millis(4000);
+        }
+    }
+
+    #[allow(unreachable_code)]
     const ID: [Rgb; 3] = [(255, 0, 0), (0, 255, 0), (0, 0, 255)];
 
     loop {
