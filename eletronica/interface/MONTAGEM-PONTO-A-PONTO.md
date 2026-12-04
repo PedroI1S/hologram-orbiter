@@ -1,5 +1,9 @@
 # Guia de Montagem Ponto a Ponto da Interface (Sem PCB)
 
+> [!WARNING]
+> **04/12/2026 — sem 74AHCT125 em estoque:** para a entrega, seguir a
+> [montagem de emergência com diodo no +V das fitas](MONTAGEM-EMERGENCIA-DIODO.md).
+
 > **Contexto:** A PCB de interface r0.2 **não será fabricada**. Este documento é o roteiro prático e detalhado para a confecção da placa de interface soldada à mão em placa perfurada / placa-ilha (passo 2,54 mm). 
 > O circuito elétrico implementa a arquitetura **SPI Quad** (CLK comum com resistores série individuais, 3 linhas DATA independentes, buffer 74AHCT125, pull-up do Hall em 3,3 V e divisor resistivo da bateria).
 
