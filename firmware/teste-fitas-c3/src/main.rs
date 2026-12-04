@@ -18,14 +18,23 @@
 //! 1. Contagem cumulativa nos três: o último LED aceso é onde a cadeia para.
 //! 2. Matiz completa, painéis defasados de 1/3 de volta.
 //! 3. Rampa de branco 0..255..0.
+//!
+//! Bateria (2S LiFe, divisor 150 kΩ / 47 kΩ no GPIO0): ao ligar, mostra por 3 s
+//! um medidor nas fitas (LEDs acesos ∝ carga entre 6,0 e 6,8 V; verde > 6,4 V,
+//! amarelo > 6,2 V, vermelho abaixo). Confere de novo a cada ciclo: abaixo de
+//! 6,0 V a sequência para e só um LED vermelho pisca (recarregar; a LiFe não
+//! deve passar de 5,8 V). Abaixo de 5,0 V considera alimentação pelo USB
+//! (o 5 V volta pelo conversor) e não mostra nem bloqueia nada.
 
 #![no_std]
 #![no_main]
 
 use esp_hal::{
+    analog::adc::{Adc, AdcCalCurve, AdcConfig, AdcPin, Attenuation},
     delay::Delay,
     gpio::{Level, Output, OutputConfig},
     main,
+    peripherals::{ADC1, GPIO0},
 };
 use esp_println::println;
 
@@ -40,6 +49,15 @@ const BRIGHTNESS: u8 = 4;
 /// Meio período do clock em µs (1 µs → até ~500 kHz; na prática menos, pelo tempo de chavear os pinos).
 /// `--features lento`: 50 µs (~10 kHz), para isolar problema de borda/sinal.
 const HALF_BIT_US: u32 = if cfg!(feature = "lento") { 50 } else { 1 };
+
+/// Divisor do V_BAT: (150 k + 47 k) / 47 k.
+const DIVISOR_NUM: u32 = 197;
+const DIVISOR_DEN: u32 = 47;
+/// Faixa do medidor (mV da bateria): vazio e cheio sob a carga das fitas.
+const BAT_VAZIA_MV: u32 = 6000;
+const BAT_CHEIA_MV: u32 = 6800;
+/// Abaixo disto é o 5 V do USB voltando pelo conversor, não a bateria.
+const BAT_USB_MV: u32 = 5000;
 
 type Rgb = (u8, u8, u8);
 const APAGADO: Rgb = (0, 0, 0);
@@ -92,6 +110,36 @@ impl Fitas<'_> {
     }
 }
 
+/// Média de 64 leituras do V_BAT, já em mV da bateria.
+fn bateria_mv<'d>(adc: &mut Adc<'d, ADC1<'d>, esp_hal::Blocking>, pino: &mut AdcPin<GPIO0<'d>, ADC1<'d>, AdcCalCurve<ADC1<'d>>>) -> u32 {
+    let mut soma = 0u32;
+    for _ in 0..64 {
+        soma += loop {
+            if let Ok(v) = adc.read_oneshot(pino) {
+                break v as u32;
+            }
+        };
+    }
+    soma / 64 * DIVISOR_NUM / DIVISOR_DEN
+}
+
+/// Medidor nas fitas: LEDs acesos proporcionais à carga, cor pela faixa.
+fn mostra_bateria(f: &mut Fitas, mv: u32) {
+    let n = if mv <= BAT_VAZIA_MV {
+        1
+    } else {
+        (((mv - BAT_VAZIA_MV) * NUM_LEDS as u32) / (BAT_CHEIA_MV - BAT_VAZIA_MV)).clamp(1, NUM_LEDS as u32) as usize
+    };
+    let cor = if mv > 6400 {
+        (0, 160, 0)
+    } else if mv > 6200 {
+        (160, 120, 0)
+    } else {
+        (180, 0, 0)
+    };
+    f.quadro(|_, i| if i < n { cor } else { APAGADO });
+}
+
 #[main]
 fn main() -> ! {
     let p = esp_hal::init(esp_hal::Config::default());
@@ -107,11 +155,26 @@ fn main() -> ! {
     };
     let d = Delay::new();
 
+    let mut adc_cfg = AdcConfig::new();
+    let mut vbat = adc_cfg.enable_pin_with_cal::<_, AdcCalCurve<ADC1>>(p.GPIO0, Attenuation::_11dB);
+    let mut adc = Adc::new(p.ADC1, adc_cfg);
+
     println!(
         "TESTE-FITAS-C3: CLK=GPIO10, P1=GPIO6, P2=GPIO5, P3=GPIO7, {NUM_LEDS} LEDs/painel, brilho {BRIGHTNESS}/31"
     );
     f.todos(APAGADO);
     d.delay_millis(500);
+
+    let mv = bateria_mv(&mut adc, &mut vbat);
+    if mv < BAT_USB_MV {
+        println!("BATERIA: {}.{:02} V lido (alimentado pelo USB?), medidor desligado", mv / 1000, mv % 1000 / 10);
+    } else {
+        println!("BATERIA: {}.{:02} V", mv / 1000, mv % 1000 / 10);
+        mostra_bateria(&mut f, mv);
+        d.delay_millis(3000);
+        f.todos(APAGADO);
+        d.delay_millis(300);
+    }
 
     // `--features apagado`: repete o quadro apagado para que uma fita ligada
     // depois também apague (a HD107S guarda o último quadro recebido).
@@ -150,6 +213,21 @@ fn main() -> ! {
     const ID: [Rgb; 3] = [(255, 0, 0), (0, 255, 0), (0, 0, 255)];
 
     loop {
+        // Bateria baixa: para a sequência e pisca um LED vermelho até desligar.
+        let mv = bateria_mv(&mut adc, &mut vbat);
+        println!("BATERIA: {}.{:02} V", mv / 1000, mv % 1000 / 10);
+        if (BAT_USB_MV..BAT_VAZIA_MV).contains(&mv) {
+            println!("BATERIA BAIXA: sequencia parada, recarregar");
+            loop {
+                f.quadro(|_, i| if i == 0 { (180, 0, 0) } else { APAGADO });
+                d.delay_millis(300);
+                f.todos(APAGADO);
+                d.delay_millis(1700);
+                let mv = bateria_mv(&mut adc, &mut vbat);
+                println!("BATERIA BAIXA: {}.{:02} V", mv / 1000, mv % 1000 / 10);
+            }
+        }
+
         println!("0) IDENTIFICACAO: P1 vermelho, P2 verde, P3 azul");
         for alvo in 0..3 {
             println!("   so P{}", alvo + 1);

@@ -10,6 +10,8 @@ esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32c3"] }
 esp-hal                = { version = "~1.2.2", features = ["esp32c3", "unstable"] }
 esp-println            = { version = "0.18.0", default-features = false, features = ["esp32c3", "jtag-serial", "critical-section"] }
 critical-section       = "1.2.0"
+# Só o teste-hall-bateria usa: registro da bateria na flash (0x3F0000, 64 KB).
+esp-storage            = { version = "0.10.0", features = ["esp32c3"] }
 
 [features]
 # Só envia quadros apagados, em repetição (para ligar fitas sem a sequência rodando).
