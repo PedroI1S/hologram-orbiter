@@ -1,0 +1,30 @@
+[package]
+edition     = "2024"
+name        = "rotor-pov"
+default-run = "rotor-pov"
+version     = "0.2.0"
+description = "Firmware POV do rotor (ESP32-C3 Super Mini): SPI Quad 3 fitas HD107S, Hall, ESP-NOW e imagens 180x29"
+publish     = false
+
+[dependencies]
+protocolo-pov          = { path = "../protocolo-pov" }
+esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32c3"] }
+esp-hal                = { version = "~1.2.2", features = ["esp32c3", "unstable"] }
+esp-alloc              = { version = "0.11.0", features = ["esp32c3"] }
+esp-rtos               = { version = "0.4.0", features = ["esp32c3", "esp-radio", "esp-alloc"] }
+esp-radio              = { version = "1.0.0-beta.1", features = ["esp32c3", "wifi", "esp-now", "unstable"] }
+esp-println            = { version = "0.18.0", default-features = false, features = ["esp32c3", "jtag-serial", "critical-section"] }
+critical-section       = "1.2.0"
+
+[features]
+# Simula rotação a 1800 RPM sem depender do sensor Hall (útil na bancada).
+simular-giro = []
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug         = 2
+lto           = "fat"
+opt-level     = "s"

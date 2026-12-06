@@ -16,3 +16,6 @@ __pycache__/
 
 # Backups locais de firmware
 firmware-backups/
+
+# Saída de compilação do Rust
+firmware/*/target/

@@ -1,6 +1,7 @@
 [package]
 edition     = "2024"
 name        = "teste-fitas-c3"
+default-run = "teste-fitas-c3"
 version     = "0.1.0"
 description = "Ensaio de bancada das 3 fitas HD107S pela interface 74AHCT125 (ESP32-C3 do rotor)"
 publish     = false
