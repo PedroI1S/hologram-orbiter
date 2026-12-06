@@ -1,0 +1,16 @@
+10 => Processing triangulated mesh
+20 => Generating perimeters
+30 => Preparing infill
+45 => Making infill
+65 => Searching support spots
+69 => Alert if supports needed
+print warning: Detected print stability issues:
+
+04V_setor_3de4_7545f6ec.stl
+Floating bridge anchors
+
+Consider enabling supports.
+89 => Calculating overhanging perimeters
+88 => Generating skirt and brim
+90 => Exporting G-code to 04V_setor_3de4_PLA_KE.gcode
+Slicing result exported to 04V_setor_3de4_PLA_KE.gcode

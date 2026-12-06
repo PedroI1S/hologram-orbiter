@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Hologram Orbiter</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#e6edf7;padding:14px;max-width:540px;margin:0 auto}
+h1{font-size:1.35rem;text-align:center;margin-bottom:4px;background:linear-gradient(90deg,#00e5ff,#ff2e93);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{text-align:center;font-size:.8rem;color:#7f8ea3;margin-bottom:14px}
+.card{background:#121928;border:1px solid #1f2b42;border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:.9rem;color:#93c5fd;margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{background:#1c2740;color:#e6edf7;border:1px solid #2e4066;border-radius:8px;padding:10px 6px;font-size:.85rem;font-weight:600;cursor:pointer;transition:.15s}
+button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(135deg,#0284c7,#7c3aed);border-color:#38bdf8;color:#fff}
+button.active{background:#0ea5e9;border-color:#7dd3fc;color:#06101f}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+input[type=text]{flex:1;background:#090d16;color:#fff;border:1px solid #2e4066;border-radius:8px;padding:9px 10px;font-size:.95rem}
+input[type=color]{width:42px;height:38px;border:none;background:none;cursor:pointer}
+input[type=range]{flex:1;accent-color:#38bdf8}
+label{font-size:.82rem;color:#b8c7dc;display:flex;align-items:center;gap:6px}
+.canvas-wrap{background:#000;border:1px solid #2e4066;border-radius:8px;overflow:hidden;margin:8px 0;touch-action:none}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair}
+#status{text-align:center;font-size:.82rem;color:#38bdf8;min-height:1.2em;margin-top:4px}
+.telem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#121928;border:1px solid #1f2b42;border-radius:10px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:1.15rem;color:#38bdf8}
+.stat span{font-size:.7rem;color:#7f8ea3;text-transform:uppercase;letter-spacing:.04em}
+.note{font-size:.73rem;color:#64748b;text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>HOLOGRAM ORBITER v4</h1>
+<p class="sub">Controle visual sem fio (ESP-NOW) &bull; 180 &times; 29 px</p>
+
+<div class="telem">
+  <div class="stat"><b id="rpm">--</b><span>RPM</span></div>
+  <div class="stat"><b id="fps">--</b><span>FPS (3 pain&eacute;is)</span></div>
+  <div class="stat"><b id="bat">--</b><span>Bateria</span></div>
+</div>
+
+<div class="card">
+  <div class="row" style="margin-top:0">
+    <label>Senha:</label>
+    <input type="password" id="pwd" placeholder="Digite a senha de controle" style="flex:1;background:#090d16;color:#fff;border:1px solid #2e4066;border-radius:8px;padding:7px 10px;font-size:.9rem">
+  </div>
+</div>
+
+<div class="card">
+  <h2>Cenas</h2>
+  <div class="grid" id="scenes">
+    <button data-m="0" class="active">Carrossel</button>
+    <button data-m="2">Texto</button>
+    <button data-m="3">Globo 3D</button>
+    <button data-m="4">H&eacute;lice DNA</button>
+    <button data-m="5">V&oacute;rtice</button>
+    <button data-m="7">RPM / FPS</button>
+    <button data-m="1">Calibra&ccedil;&atilde;o</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <label>Brilho: <b id="bval">12</b>/31</label>
+    <input type="range" id="bright" min="1" max="24" value="12">
+  </div>
+</div>
+
+<div class="card">
+  <h2>Texto ao Vivo</h2>
+  <div class="row">
+    <input type="text" id="txt" maxlength="16" value="HOLOGRAM ORBITER" placeholder="At&eacute; 16 letras">
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="rainbow" checked> Arco-&iacute;ris</label>
+    <input type="color" id="tcol" value="#00e5ff">
+    <button class="primary" style="flex:1" id="sendTxt">Enviar Texto</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Imagem / Desenho (180 &times; 29)</h2>
+  <div class="row">
+    <input type="file" id="file" accept="image/*" style="flex:1;font-size:.8rem;color:#94a3b8">
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="cv" width="180" height="29"></canvas>
+  </div>
+  <div class="row">
+    <input type="color" id="pcol" value="#00ffff" title="Cor do pincel">
+    <label>Pincel <input type="range" id="psize" min="1" max="3" value="1" style="width:65px"></label>
+    <button id="clr">Limpar</button>
+    <button class="primary" style="flex:1" id="sendImg">Enviar Imagem</button>
+  </div>
+</div>
+
+<div id="status">Pronto</div>
+<p class="note">Interface somente de imagem &mdash; motor isolado nos bot&otilde;es f&iacute;sicos.</p>
+
+<script>
+const $=id=>document.getElementById(id);
+const st=m=>{$('status').textContent=m;};
+let mode=0;
+
+try{$('pwd').value=localStorage.getItem('ho_pwd')||'';}catch(e){}
+$('pwd').oninput=()=>{try{localStorage.setItem('ho_pwd',$('pwd').value);}catch(e){}};
+const keyParam=()=>encodeURIComponent($('pwd').value);
+
+function hexRgb(h){
+  return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+}
+
+async function sendCmd(m, withText){
+  mode=m;
+  document.querySelectorAll('#scenes button').forEach(b=>b.classList.toggle('active',+b.dataset.m===m));
+  const br=+$('bright').value;
+  const rgb=$('rainbow').checked?[0,0,0]:hexRgb($('tcol').value);
+  const txt=withText?$('txt').value.trim().slice(0,16):'';
+  const q=`k=${keyParam()}&m=${m}&b=${br}&r=${rgb[0]}&g=${rgb[1]}&bl=${rgb[2]}&t=${encodeURIComponent(txt)}`;
+  st('Enviando...');
+  try{
+    const r=await fetch('/api/cmd?'+q,{method:'POST'});
+    st(r.ok?'Comando enviado!':(r.status===401?'Senha incorreta!':'Erro '+r.status));
+  }catch(e){st('Sem resposta da base');}
+}
+
+document.querySelectorAll('#scenes button').forEach(b=>{
+  b.onclick=()=>sendCmd(+b.dataset.m,false);
+});
+$('bright').oninput=()=>{$('bval').textContent=$('bright').value;};
+$('bright').onchange=()=>sendCmd(mode,false);
+$('sendTxt').onclick=()=>sendCmd(2,true);
+
+// Canvas 180x29 (desenho + upload de imagem)
+const cv=$('cv'), ctx=cv.getContext('2d');
+ctx.fillStyle='#000'; ctx.fillRect(0,0,180,29);
+
+let drawing=false;
+function pt(e){
+  const r=cv.getBoundingClientRect();
+  const t=e.touches?e.touches[0]:e;
+  return [Math.floor((t.clientX-r.left)*180/r.width), Math.floor((t.clientY-r.top)*29/r.height)];
+}
+function paint(e){
+  if(!drawing)return;
+  e.preventDefault();
+  const [x,y]=pt(e), s=+$('psize').value;
+  ctx.fillStyle=$('pcol').value;
+  ctx.fillRect(x-Math.floor(s/2), y-Math.floor(s/2), s, s);
+}
+cv.onmousedown=e=>{drawing=true;paint(e);};
+cv.onmousemove=paint;
+window.onmouseup=()=>{drawing=false;};
+cv.ontouchstart=e=>{drawing=true;paint(e);};
+cv.ontouchmove=paint;
+window.ontouchend=()=>{drawing=false;};
+
+$('clr').onclick=()=>{ctx.fillStyle='#000';ctx.fillRect(0,0,180,29);st('Canvas limpo');};
+
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const img=new Image();
+  img.onload=()=>{
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,180,29);
+    ctx.drawImage(img,0,0,180,29);
+    URL.revokeObjectURL(img.src);
+    st('Imagem carregada — clique Enviar Imagem');
+  };
+  img.src=URL.createObjectURL(f);
+};
+
+$('sendImg').onclick=async()=>{
+  const d=ctx.getImageData(0,0,180,29).data;
+  // Layout col-major RGB565 LE: col 0..180, y 0..29 (y=0 base, y=28 topo)
+  const out=new Uint8Array(180*29*2);
+  let o=0;
+  for(let col=0;col<180;col++){
+    for(let y=0;y<29;y++){
+      const cy=28-y;
+      const i=(cy*180+col)*4;
+      const px=((d[i]&0xF8)<<8)|((d[i+1]&0xFC)<<3)|(d[i+2]>>3);
+      out[o++]=px&0xFF;
+      out[o++]=(px>>8)&0xFF;
+    }
+  }
+  st('Enviando imagem (10,4 KB)...');
+  try{
+    const r=await fetch('/api/image?k='+keyParam(),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:out});
+    if(r.ok){
+      mode=6;
+      document.querySelectorAll('#scenes button').forEach(b=>b.classList.remove('active'));
+      st('Imagem enviada para o rotor!');
+    }else st(r.status===401?'Senha incorreta!':'Erro '+r.status);
+  }catch(e){st('Falha ao enviar imagem');}
+};
+
+async function pollTelem(){
+  try{
+    const r=await fetch('/api/telemetry');
+    if(!r.ok)return;
+    const j=await r.json();
+    if(j.ok){
+      $('rpm').textContent=j.rpm;
+      $('fps').textContent=j.fps;
+      $('bat').textContent=j.bat_mv<5000?'USB':(j.bat_mv/1000).toFixed(2)+' V';
+    }else{
+      $('rpm').textContent='--';
+      $('fps').textContent='--';
+      $('bat').textContent='--';
+    }
+  }catch(e){}
+}
+pollTelem();
+setInterval(pollTelem,1200);
+</script>
+</body>
+</html>

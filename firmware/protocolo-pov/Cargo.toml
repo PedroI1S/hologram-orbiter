@@ -1,0 +1,6 @@
+[package]
+name = "protocolo-pov"
+version = "0.1.0"
+edition = "2024"
+description = "Protocolo compartilhado ESP-NOW entre esp32-base e rotor-pov (comandos, texto e imagem 180x29 RGB565 com CRC-32)"
+publish = false
