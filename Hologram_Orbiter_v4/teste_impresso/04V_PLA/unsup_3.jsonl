@@ -1,0 +1,11 @@
+{"n": 10129, "x": [-84.5, 83.5], "y": [73.5, 119.0], "z": [0.2, 0.2], "tipos": {"Solid infill": 7676, "Perimeter": 1448, "External perimeter": 1005}}
+{"n": 21, "x": [-62.0, -58.5], "y": [88.0, 90.5], "z": [8.4, 8.4], "tipos": {"Bridge infill": 21}}
+{"n": 28, "x": [18.5, 22.5], "y": [104.5, 106.0], "z": [8.4, 8.4], "tipos": {"Bridge infill": 28}}
+{"n": 148, "x": [-74.0, -61.5], "y": [96.0, 105.5], "z": [14.2, 14.2], "tipos": {"Overhang perimeter": 148}}
+{"n": 147, "x": [16.0, 30.5], "y": [116.5, 121.0], "z": [14.2, 14.2], "tipos": {"Overhang perimeter": 147}}
+{"n": 544, "x": [-92.0, -74.5], "y": [114.0, 132.5], "z": [71.2, 71.2], "tipos": {"Overhang perimeter": 266, "Bridge infill": 278}}
+{"n": 189, "x": [63.0, 74.5], "y": [99.0, 108.5], "z": [73.2, 73.2], "tipos": {"Bridge infill": 112, "Overhang perimeter": 77}}
+{"n": 31, "x": [-79.0, -73.0], "y": [108.0, 117.5], "z": [73.6, 73.6], "tipos": {"Bridge infill": 25, "Overhang perimeter": 6}}
+{"n": 36, "x": [24.5, 27.0], "y": [127.5, 137.0], "z": [73.6, 73.6], "tipos": {"Bridge infill": 24, "Overhang perimeter": 12}}
+{"n": 33, "x": [-27.5, -25.5], "y": [127.5, 134.0], "z": [74.4, 74.4], "tipos": {"Overhang perimeter": 14, "Bridge infill": 19}}
+{"n": 12, "x": [-29.0, -26.5], "y": [135.0, 137.5], "z": [76.2, 76.4], "tipos": {"Overhang perimeter": 10, "Bridge infill": 2}}
