@@ -22,3 +22,8 @@ firmware/*/target/
 
 # Arquivos de impressão locais (versionados só na branch legacy)
 Hologram_Orbiter_v4/teste_impresso/
+
+# Saídas de fatiador: o repositório guarda só as fontes (.blend) e os STL
+*.gcode
+*.bgcode
+*.3mf
