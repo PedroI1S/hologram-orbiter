@@ -143,6 +143,18 @@ o plano de ensaios governa o aceite físico.
 
 ## Limitações conhecidas
 
+- **Validado até `1250 µs` (~660 RPM, 33 FPS)** por 5–10 min com a base sem
+  óleo; os 1800 RPM de projeto não foram atingidos. O teto do firmware está em
+  `1300 µs` até calibrar pulso × RPM, e o ensaio indica arrasto bem acima do
+  previsto (torque mínimo estimado em
+  [`06-PENDENCIAS-ABERTAS-v4.0.md`](06-PENDENCIAS-ABERTAS-v4.0.md)).
+- A rotação só é ajustada pelo terminal serial; o botão da base parte em
+  `1200 µs`, que não sustenta o giro.
+- Para a próxima revisão do CAD: canaleta ou ganchos para a fiação das fitas,
+  alojamento para as porcas da chapa do motor, furo da aranha, chapa `R01` e
+  suporte do ímã dimensionados para o motor escolhido.
+- A PCB de [`eletronica/interface/`](eletronica/interface/README.md) não foi
+  fabricada; o protótipo usa a placa perfurada.
 - Com o firmware v0.4 da base, o rotor parou uma vez depois de ~3 min girando
   (05/12/2026); a causa não foi identificada. Acompanhar em operação longa.
 - O medidor de bateria do rotor depende de bom contato na solda do `GPIO0`: um

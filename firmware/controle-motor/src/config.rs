@@ -29,11 +29,13 @@ pub const TARGET_MIN_US: u16 = 1150;
 ///
 /// O valor final é o pulso que dá 1800 RPM com o rotor completo, medido com
 /// o tacômetro na tensão de fonte em uso; sem governor, o mesmo pulso gira
-/// mais rápido com mais tensão. Em 30/10/2026, teto de teste sem aranha
-/// elevado a 1831 µs por solicitação do operador: 1 µs abaixo do máximo
-/// configurado do ESC. Não é um teto validado para o rotor completo.
-/// Registrar pulso, tensão e RPM medidos antes de marcar [`CEILING_MEASURED`].
-pub const CEILING_US: u16 = PPM_MAX_US - 1;
+/// mais rápido com mais tensão. Em 30/10/2026 o teto de teste sem aranha
+/// foi a 1831 µs (~4000 RPM pelo modelo, quase 5× a carga centrífuga de
+/// projeto). Em 07/12/2026 voltou a 1300 µs: com o rotor completo, 1250 µs
+/// deram ~660 RPM (33 FPS) por 5–10 min sem dano; 1300 µs ainda fica abaixo
+/// de 1800 RPM. Registrar pulso, tensão e RPM medidos antes de subir o teto e
+/// de marcar [`CEILING_MEASURED`].
+pub const CEILING_US: u16 = 1300;
 /// Passa a `true` junto com o [`CEILING_US`] medido; enquanto for `false`,
 /// o firmware avisa na energização.
 pub const CEILING_MEASURED: bool = false;

@@ -125,6 +125,11 @@ podem ser ajustados pela serial (não persistem após reiniciar).
 > feita para ensaio sem aranha no antigo motor e **não está validada para o
 > `AX-2810Q 750KV` nem para o rotor v4.0**.
 
+> **Estado em 07/12/2026 (rotor v4.0 completo):** `1250 µs` → ~`660 RPM`
+> (33 FPS) por 5–10 min sem dano; o alvo inicial de `1200 µs` não sustenta o
+> giro. `CEILING_US` reduzido para **`1300 µs`** até medir pulso, tensão e RPM;
+> ver [`06-PENDENCIAS-ABERTAS-v4.0.md`](../06-PENDENCIAS-ABERTAS-v4.0.md).
+
 - `19/10/2026` (`v0.1.0` / `v0.2.0`): rampa de `12 s` até `1200 µs` não partiu
   o `A2212` com rotor; exigiu chute de `1400 µs` a `10,4 V`. Em `27/10/2026`
   houve ruptura de braço da aranha `v3.0` durante frenagem automática da

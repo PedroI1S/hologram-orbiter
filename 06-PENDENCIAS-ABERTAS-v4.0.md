@@ -1,10 +1,54 @@
 # Pendências abertas — Hologram Orbiter v4.0
 
 Lista unificada do que **falta medir, decidir ou validar em bancada** para o
-**Hologram Orbiter v4.0** (atualizada em 14/11/2026 após promoção da base em
+**Hologram Orbiter v4.0** (atualizada em 07/12/2026; promovida em 14/11/2026 com a base em
 paralelogramo + aranha reforçada + motor `AX-2810Q 750KV` + `SPI Quad`).
 Pendências exclusivas da v3.0/A2212 permanecem arquivadas em
 [`legado/v3.0/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/legado/v3.0/).
+
+---
+
+## Estado da entrega (07/12/2026)
+
+**Validado:** conjunto completo (base suspensa **sem óleo** na bandeja, aranha,
+três painéis, eletrônica de bordo em placa perfurada e firmware `esp32-base`
+v0.4 + `rotor-pov`) girando a **`1250 µs` → 33 FPS ≈ `660 RPM`** (FPS = RPM ÷ 20)
+por **5–10 min**, sem dano. A `660 RPM` cai dentro da banda prevista do modo de
+giro do palco (`645–873 RPM`, `12,66 Hz`) e não houve vibração preocupante.
+
+**Não validado:** rotação acima de `1250 µs` e os `1800 RPM` de projeto. O
+`CEILING_US` do [`firmware/controle-motor`](firmware/controle-motor/src/config.rs)
+foi reduzido de `1831 µs` (teto de teste sem aranha, ~4000 RPM pelo modelo)
+para **`1300 µs`** até medir pulso, tensão e RPM em mais pontos.
+
+O modelo médio de `CAD/physics.py` previa ~`935–1090 RPM` a `1250 µs`
+(10–12 V); o medido foi ~`660 RPM`. Ele subestima o arrasto e a tabela de
+pulsos derivada dele não vale sem recalibração.
+
+### Problemas encontrados para a próxima revisão
+
+| # | Problema | Onde | Encaminhamento |
+|---|---|---|---|
+| P1 | Falta **canaleta para a fiação das fitas de LED** ao longo dos braços/painéis; os fios ficam soltos. | `01_aranha`, `02_painel_LED` | Canal fechado na alma do braço ou ganchos como os da torre (`Z = 82..113 mm`). |
+| P2 | Os **parafusos da chapa do motor** não têm onde encaixar a porca: ela gira junto no aperto. | `05_palco_torre` / `R01` | Alojamento sextavado (trava de porca) sob cada furo `M3/M4` da chapa. |
+| P3 | O **furo do motor na aranha** (cubo `Ø6` + base serrilhada `Ø13`) e a **chapa `R01`** (cruz `16/19`, alívio `Ø11`) só servem ao `AX-2810Q`. | `01_aranha`, `R01` | Ajustar `CAD/parameters.json` ao motor que for usado e regenerar. |
+| P4 | O **suporte do ímã/Hall na torre** abraça a campânula `Ø35` com só `2,1 mm` de folga (`r_int = 19,6 mm`): um motor com campânula maior que ~`Ø37` bate nele. | `06_suporte_ima` | Afastar o arco do motor escolhido; ver o torque mínimo abaixo antes de trocar de motor. |
+| P5 | O **controle de rotação só existe no terminal serial**; o botão da ESP32 só parte ou para no alvo inicial de `1200 µs`, que **não sustenta o giro** do rotor completo. | `firmware/controle-motor`, `esp32-base` | Subir `INITIAL_TARGET_US` para ~`1250 µs` e levar o ajuste de alvo ao portal web. |
+| P6 | A **PCB da interface** em [`eletronica/interface/`](eletronica/interface/README.md) **não foi fabricada**: o protótipo usa a placa perfurada ponto a ponto. | `eletronica/interface/` | Fabricar e validar sinal, montagem e massa antes de adotá-la. |
+
+### Torque mínimo do motor (para trocar o `AX-2810Q`)
+
+- **Aceleração:** com a inércia de projeto do rotor (`1,55 g·m²`, não medida),
+  chegar a 1800 RPM em 10 s pede `≈ 0,03 N·m`; em 5 s, `≈ 0,06 N·m`.
+- **Regime:** o modelo de projeto usa `0,051 N·m` de arrasto a 1800 RPM, mas o
+  ensaio indica mais. Pelo modelo médio do ESC, `1250 µs` a `660 RPM` equivale a
+  `0,035–0,051 N·m` (fonte em 10–12 V); com arrasto proporcional a `ω²`, isso dá
+  **`≈ 0,26–0,38 N·m` a 1800 RPM** (~`50–70 W` mecânicos, `20–30 A` de fase no
+  `AX-2810Q`, acima do teto de `8 A`).
+- **Para confirmar:** anotar a corrente da fonte com o rotor a `1250 µs`. O modelo
+  prevê ~`0,6 A` a 12 V (~`7,5 W`); um valor bem diferente recalibra a estimativa.
+  Até lá, escolher um motor para **≥ `0,3 N·m` contínuos** a 1800 RPM, ou reduzir
+  o arrasto dos painéis.
 
 ---
 
