@@ -12,7 +12,7 @@ indicado) e rode `./scripts/build.sh`. Estado atualizado em **14/11/2026**.
 | Eixo do `AX-2810Q` | trecho liso **`Ø4 × 5 mm`** (c/ bucha **`Ø6`**), rosca **`M4 × 10 mm`** (`13/11/2026`) | `unverified_interfaces.shaft.*` |
 | Furação da base do `AX-2810Q` | cruz, diagonais **`16` e `19 mm`**, `4 × M3` (`13/11/2026`) | `unverified_interfaces.motor.base_bolt_*` |
 | Resistência efetiva por fase | **`0,4–0,5 Ω`** linha-linha descontadas as pontas (`5,3–5,4 Ω − 4,9 Ω`), adotado **`0,225 Ω/fase`** (`±25 %`, `13/11/2026`) | `physics_assumptions.effective_resistance_ohm` |
-| Configuração gravada no ESC | `BLHeli_S 16.7`: `Startup Power 0,50`, `Demag High`, `Brake on stop On`, PPM `1148–1832 µs` (`13/11/2026`) | `startup_kick.ppm_*` + [`../../esc_blheli_s_2026-11-13/`](../../esc_blheli_s_2026-11-13/registro.md) |
+| Configuração gravada no ESC | `BLHeli_S 16.7`: `Startup Power 0,50`, `Demag High`, `Brake on stop On`, PPM `1148–1832 µs` (`13/11/2026`) | `startup_kick.ppm_*` + [`../../esc_blheli_s_2026-11-13/`](../../firmware/esc/registro.md) |
 | Fita HD107S | `12,0 × 2,0 mm` (PCB `~0,4` + 5050 `~1,6`) (`02/09/2026`) | `unverified_interfaces.led_strip` → canal `12,4 × 2,0` |
 | Bateria LiFe 2S 800 mAh | `58 × 30 × 17 mm`, `50 g` (`02/09/2026`) | `unverified_interfaces.battery`, `spider.battery_cradle`, `non_cad_masses_g.battery_pack` |
 | Módulo Hall HW-477 | placa `18 × 15`; vai **nu** (`A3144` TO-92) no bolso do cubo | `unverified_interfaces.hall_sensor` |

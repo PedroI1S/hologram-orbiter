@@ -1,101 +1,160 @@
 # Hologram Orbiter
 
-Display volumétrico por persistência de visão (POV) com três painéis de LEDs.
-Ponto de projeto: raio médio **100 mm**, **1800 RPM**, 29 LEDs por painel e 180
-colunas angulares (90 passagens por segundo; desempenho óptico depende de
-firmware e ensaio).
+Display volumétrico por **persistência de visão (POV)**. Três painéis de LEDs
+giram a **1800 RPM** em torno de um eixo vertical e desenham, a cada volta, uma
+imagem cilíndrica de **Ø208 × 201 mm** (29 LEDs × 180 colunas, 90 Hz de imagem)
+que parece flutuar no ar. A imagem pode ser trocada pelo celular, por uma página
+servida pela própria base.
 
-**Versão vigente: v4.0 (14/11/2026)** — promove a base suspensa em paralelogramo
-travável + aranha reforçada (`3.1-P.2`) e o motor **`AX-2810Q 750KV`** ao plano
-principal. Os documentos e o pacote CAD da `v3.0` (base rígida + `A2212 920KV`)
-foram arquivados em [`legado/v3.0/`](legado/v3.0/).
+Projeto da disciplina **Oficina de Integração** (8º semestre). Esta branch
+(`main`) contém a **versão de entrega v4.0**: mecânica, eletrônica e firmware.
 
-## Estado em 14/11/2026
+![Montagem do rotor e da base](proposta/figs/cad_montagem.png)
 
-> **PROVISÓRIO — não liberado para girar o rotor completo nem para fabricação
-> definitiva dos painéis.**
+---
 
-- **CAD e física v4.0 regenerados (`69/69` critérios de aceitação):**
-  - **Base suspensa em paralelogramo travável (PETG):** palco pendurado em 8
-    hastes de `1,5 × 1,5 mm` (translação prevista em `4,38 Hz` / crítica
-    `~263 RPM`), trava reversível 4 + 4 para operar em modo rígido e bandeja
-    provisória para amortecimento viscoso com óleo de silicone `10 000 cSt`.
-  - **Aranha reforçada (PETG):** aleta vertical em **D** + alma em perfil de asa
-    invertido até o ombro (`r = 74 mm`), baia ampliada para **`Ø80/84 × 47 mm`**
-    com prateleira em `Z = 28 mm` para futura placa própria.
-  - **Motor e fixação (`AX-2810Q 750KV`):** medidas de bancada de `13/11/2026`
-    incorporadas (assento serrilhado `Ø13` a `29 mm` da base, trecho liso
-    `Ø4 × 5 mm` com bucha `Ø6`, rosca `M4 × 10`, porca `DIN 985 M4` + arruela
-    `DIN 9021 M4`, furos de base em cruz `16/19 mm`, fios `Ø3,0 mm` em ganchos na
-    torre, chapa `R01` com alívio `Ø11`). Réplica provisória `R01P` em PLA
-    disponível até o corte em alumínio 2 mm.
-- **Eletrônica e acionamento em bancada:**
-  - **SPI Quad** montada ponto a ponto em placa perfurada
-    ([`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)),
-    4 condutores por painel (`+5 V`, `GND`, `CLK`, `DATA`), em teste de bancada
-    com [`firmware/teste-fitas-c3/`](firmware/teste-fitas-c3/).
-  - **ESC + `AX-2810Q`:** gravados em `13/11/2026` (`Startup Power = 0,50`,
-    `Demag = High`, `Brake on stop = On`; ver
-    [`esc_blheli_s_2026-11-13/`](esc_blheli_s_2026-11-13/registro.md)). Sentido
-    de giro anti-horário, calibração do pulso por tacômetro, grampo/resistor de
-    descarga no barramento do ESC e ajustes de rampa no firmware da base ainda
-    pendentes antes de girar com rotor.
-- **Pendências principais antes de girar:** fechar medição da altura do corpo do
-  `AX-2810Q` (`26 mm` de catálogo), imprimir peças e executar o ensaio de
-  impacto **`C0`** da suspensão (modo travado e modo solto), reconciliar massa
-  real pesada até o teto provisório de **`420 g`** e cumprir os bloqueadores do
-  plano 04.
+## Como funciona
 
-Os relatórios automáticos são a referência da execução atual do CAD:
+```
+          celular (Wi-Fi)                      rotor (gira a 1800 RPM)
+               │                       ┌──────────────────────────────────┐
+               ▼                       │ ESP32-C3 ── SPI Quad ──► 3 painéis│
+   ┌───────────────────────┐ ESP-NOW   │   ▲   ▲                  HD107S   │
+   │ ESP32 da base         │ ────────► │   │   └ Hall A3144 (índice/volta) │
+   │  · portal web (AP)    │           │   └ bateria 2S LiFe + buck 5 V    │
+   │  · sinal do ESC 50 Hz │           └──────────────────────────────────┘
+   └───────────┬───────────┘                         ▲
+               ▼                                     │ eixo
+        ESC BLHeli_S ────────► motor AX-2810Q 750KV ─┘
+                                      │
+                    torre maciça sobre palco suspenso em paralelogramo
+```
 
-- [Aceitação geométrica (69/69)](Hologram_Orbiter_v4/reports/ACEITACAO.md)
-- [Validação, massas CAD e acionamento](Hologram_Orbiter_v4/reports/RELATORIO_VALIDACAO.md)
-- [Cálculos reproduzíveis](Hologram_Orbiter_v4/reports/FISICA.json)
-- [Revisões históricas (v3.0)](revisoes/LEIA-ME.md)
+- **Mecânica:** aranha de três braços em PETG com os painéis de LED em ABS,
+  montada no motor **AX-2810Q 750KV**. O motor fica numa torre maciça sobre um
+  palco **suspenso em paralelogramo** (8 hastes flexíveis), que isola a mesa da
+  vibração e pode ser travado para operar rígido.
+- **Rotor:** um **ESP32-C3** gira junto com os painéis. A cada volta o sensor
+  **Hall** marca o início; o período medido divide a volta em 180 colunas, e
+  cada coluna sai para os três painéis ao mesmo tempo pela interface **SPI Quad**
+  (CLK comum + um DATA por painel, nível ajustado por um `74AHCT125`).
+- **Base:** uma **ESP32** gera o sinal do ESC (rampa, teto, parada, watchdogs) e
+  mantém o ponto de acesso Wi-Fi com a página de controle; o que o usuário envia
+  segue por **ESP-NOW** até o rotor.
 
-## Números de projeto (v4.0)
+## Números de projeto
 
-| Grandeza | Valor e condição |
+| Grandeza | Valor |
 |---|---|
-| Rotação / velocidade angular | **1800 RPM** / 188,496 rad/s (30 rps, 90 Hz de imagem) |
+| Rotação | **1800 RPM** (30 voltas/s, 90 Hz de imagem com 3 painéis) |
 | Cilindro de imagem | **Ø208 × 201 mm**, 29 LEDs × 180 colunas |
-| Motor / acionamento | **AX-2810Q 750KV** (`R_ef = 0,225 Ω`, `Kt = 12,73 mN·m/A`) / **ESC LittleBee Spring 20A** |
-| Corrente de regime prevista | **4,04 A** de fase (**3,62 A** melhor caso); **14,81 W** na fonte (`1,48 A` a 10 V, `1,23 A` a 12 V, `η_ESC = 95%`) |
-| Temperatura prevista | **40,3 °C** (`37,8 °C` melhor caso) sob `Rth = 3,5 K/W`; limite `< 55 °C` (medir no Bloqueador B) |
-| Fonte do ESC | **10–12 V** com limite de **30 A**; **grampo ou resistor de descarga obrigatório** (`Brake on stop = On`) |
-| Perfil de partida (chute legado, não aprovado) | Chute de `1400 µs`: no modelo médio para o `AX-2810Q`, `16,37–19,65 A` de fase parado e pico de `1680 RPM` (10 V) / `1959 RPM` (12 V); excede Bloqueador D e exige revisão + rampa `≥ 300 RPM/s` pela crítica `~263 RPM` |
-| Esticada a 2000 RPM | `4,99 A` / `20,63 W` / `47,0 °C` estimados; **não liberada** (3× próximo do modo ~89 Hz e > 20 W) |
-| Massa do rotor | Teto provisório **420 g**; subtotal nominal **352,14 g** (reconciliar chicotes 4 fios e pesar) |
-| Carga radial no painel | **158,1 N** a `44,5 g` (`159,9 N` no teto de `45 g`) |
-| Energia cinética | **27,5–27,6 J** no rotor (`J = 1,55 g·m²` assumido); **7,9 J** (`18,9 m/s`) por painel solto |
-| Desbalanceamento de referência | **8,4 g·mm** (ref. G6.3 a 1800 RPM; recalcular com massa pesada e balancear em 2 planos) |
-| Modos da suspensão (estimativa `E = 1900 MPa`) | Translação **4,38 Hz** (**263 RPM**); *yaw* **12,66 Hz** (**759 RPM**, evitar banda `760–870 RPM`); combinado balanço+torre **89,3 Hz** (3× em `~1786 RPM`); balanço **105,2 Hz**; flambagem `36,3 N` |
+| LEDs | 3 fitas **HD107S** (protocolo APA102), 29 LEDs por painel |
+| Motor / ESC | **AX-2810Q 750KV** / ESC **BLHeli_S 20 A** |
+| Fonte do motor | 10–12 V, limite de 30 A |
+| Bateria do rotor | 2S **LiFePO₄** (6,0–7,2 V) + regulador buck 5 V |
+| Corrente prevista em regime | ~4 A de fase, ~15 W na fonte |
+| Massa do rotor | teto de projeto 420 g |
+| Modos da suspensão | translação 4,4 Hz (~263 RPM), giro 12,7 Hz (~759 RPM), torre ~89 Hz |
 
-A PCB KiCad de interface `r0.2` está preservada em [`eletronica/interface/`](eletronica/interface/README.md)
-como referência de projeto; para o protótipo atual sem PCB fabricada, seguir o
-roteiro de soldagem em perfboard [`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md).
+A memória de cálculo completa está em
+[`01-ESPECIFICACAO-CAD-v4.0.md`](01-ESPECIFICACAO-CAD-v4.0.md) e nos relatórios
+gerados pelo CAD ([`Hologram_Orbiter_v4/reports/`](Hologram_Orbiter_v4/reports/)).
 
-## Documentos vigentes (v4.0)
+## Estrutura do repositório
+
+| Pasta / arquivo | Conteúdo |
+|---|---|
+| [`01`–`07-*.md`](#documentação) | Especificação, plano, componentes, ensaios, esquema elétrico, pendências e glossário |
+| [`Hologram_Orbiter_v4/`](Hologram_Orbiter_v4/README.md) | CAD paramétrico (Blender + Python), STLs, DXF, guias de impressão e montagem, relatórios de aceitação |
+| [`eletronica/interface/`](eletronica/interface/README.md) | Interface SPI Quad: montagem em placa perfurada e PCB KiCad de referência |
+| [`firmware/`](firmware/README.md) | Firmwares em Rust (`no_std`, `esp-hal`) da base e do rotor, e configuração do ESC |
+| [`proposta/`](proposta/README.md) | Proposta inicial, figuras e apresentações |
+
+### Firmware
+
+| Pasta | Placa | Função |
+|---|---|---|
+| [`firmware/esp32-base/`](firmware/esp32-base/) | ESP32 (base) | **v0.4.0**: sinal do ESC no núcleo 1; portal Wi-Fi + ESP-NOW no núcleo 0 |
+| [`firmware/controle-motor/`](firmware/controle-motor/) | — | Lógica do sinal do ESC (rampa, teto, parada), testada no computador |
+| [`firmware/rotor-pov/`](firmware/rotor-pov/) | ESP32-C3 (rotor) | Desenho POV: SPI Quad com DMA, Hall, bateria, cenas |
+| [`firmware/protocolo-pov/`](firmware/protocolo-pov/) | — | Protocolo ESP-NOW comum (imagem 180 × 29 em RGB565, CRC32) |
+| [`firmware/esc/`](firmware/esc/registro.md) | ESC | Configuração BLHeli_S gravada e script para regravar |
+
+## Como usar
+
+### 1. Peças impressas
+
+Os STLs prontos estão em
+[`Hologram_Orbiter_v4/exports/stl/`](Hologram_Orbiter_v4/exports/stl/). Estrutura
+em **PETG**, painéis em **ABS**; materiais, orientação e ordem de impressão em
+[`Hologram_Orbiter_v4/README.md`](Hologram_Orbiter_v4/README.md). Para regenerar
+o CAD (Blender 5.x + Python 3 com NumPy):
+
+```sh
+cd Hologram_Orbiter_v4
+./scripts/build.sh
+python3 -m unittest discover -s tests -v
+```
+
+### 2. Firmware
+
+Requer o toolchain Rust para ESP (`espup`) e `espflash`; instalação em
+[`firmware/README.md`](firmware/README.md).
+
+```sh
+# ESP32 da base (ESC + portal)
+cd firmware/esp32-base && cargo run --release
+
+# ESP32-C3 do rotor (POV)
+cd firmware/rotor-pov && cargo run --release
+```
+
+### 3. Operação
+
+1. Prender a base pelas quatro abas e conferir a contenção ao redor do rotor.
+2. Ligar a bateria do rotor (chave tangencial) e a fonte do motor.
+3. Conectar o celular à rede Wi-Fi **`HologramOrbiter`** e abrir
+   `http://192.168.4.1`. A senha da página está em `WEB_PASS`
+   ([`firmware/esp32-base/src/portal.rs`](firmware/esp32-base/src/portal.rs)).
+4. Dar a partida pela página ou pelo botão D32; parar pela página ou pelo
+   botão D33.
+
+## Segurança
+
+O rotor guarda **~27 J** a 1800 RPM e um painel solto sai a ~19 m/s.
+Operar sempre com a **contenção** montada, a base grampeada, à distância e com
+**grampo ou resistor de descarga** no barramento do ESC (a frenagem devolve
+energia à fonte). Sentido de giro: **anti-horário visto de cima**.
+
+## Documentação
 
 | Uso | Arquivo |
 |---|---|
 | Cotas, geometria e memória de cálculo | [`01-ESPECIFICACAO-CAD-v4.0.md`](01-ESPECIFICACAO-CAD-v4.0.md) |
 | Fases e portões `G0`–`G5` | [`02-PLANO-DE-PROJETO-v4.0.md`](02-PLANO-DE-PROJETO-v4.0.md) |
 | Componentes, ferragens e instrumentos | [`03-LISTA-DE-COMPONENTES-v4.0.md`](03-LISTA-DE-COMPONENTES-v4.0.md) |
-| Critérios físicos de aceite (`C0`, `A`–`E`) | [`04-PLANO-DE-ENSAIOS-v4.0.md`](04-PLANO-DE-ENSAIOS-v4.0.md) |
-| Eletrônica **SPI Quad**, ESC e firmware | [`05-ESQUEMA-ELETRICO-v4.0.md`](05-ESQUEMA-ELETRICO-v4.0.md) |
-| O que ainda falta | [`06-PENDENCIAS-ABERTAS-v4.0.md`](06-PENDENCIAS-ABERTAS-v4.0.md) |
+| Critérios de aceite físico (`C0`, `A`–`E`) | [`04-PLANO-DE-ENSAIOS-v4.0.md`](04-PLANO-DE-ENSAIOS-v4.0.md) |
+| Eletrônica SPI Quad, ESC e firmware | [`05-ESQUEMA-ELETRICO-v4.0.md`](05-ESQUEMA-ELETRICO-v4.0.md) |
+| Pendências | [`06-PENDENCIAS-ABERTAS-v4.0.md`](06-PENDENCIAS-ABERTAS-v4.0.md) |
 | Medições, vocabulário e premissas | [`07-GLOSSARIO-E-PREMISSAS.md`](07-GLOSSARIO-E-PREMISSAS.md) |
-| CAD, 16 STLs, DXF e guias de impressão/montagem | [`Hologram_Orbiter_v4/README.md`](Hologram_Orbiter_v4/README.md) |
-| Firmware (base ESC + bancada SPI Quad C3) | [`firmware/README.md`](firmware/README.md) |
-| Interface SPI Quad (perfboard e KiCad ref.) | [`eletronica/interface/README.md`](eletronica/interface/README.md) |
-| Arquivo morto (`v3.0` e `v2.1`) | [`legado/LEIA-ME.md`](legado/LEIA-ME.md) |
 
-Parâmetros do CAD governam cotas, a especificação governa requisitos e o plano
-de ensaios governa aceite físico. Divergências devem ser corrigidas na fonte,
-nunca escolhendo o número mais favorável. A [proposta e suas apresentações](proposta/README.md)
-conservam os números históricos da proposta inicial.
+Os parâmetros do CAD governam as cotas, a especificação governa os requisitos e
+o plano de ensaios governa o aceite físico.
 
-Sentido de giro: **anti-horário visto de cima**; bordo de ataque em `+y` local.
-Balança de `0,01 g`, contenção física, grampo no barramento do ESC, base
-grampeada e operação remota são obrigatórios em ensaio.
+## Limitações conhecidas
+
+- Com o firmware v0.4 da base, o rotor parou uma vez depois de ~3 min girando
+  (05/12/2026); a causa não foi identificada. Acompanhar em operação longa.
+- O medidor de bateria do rotor depende de bom contato na solda do `GPIO0`: um
+  mau contato chegou a fixar a leitura em ~2,9 V no pino.
+- O ensaio de vibração `C0` da torre não foi concluído (o módulo MPU6050
+  disponível estava com defeito).
+
+## Histórico e arquivos legados
+
+A branch [`legacy`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy)
+guarda o repositório completo como estava antes desta limpeza: versões
+anteriores do projeto (v2.1 e v3.0, base rígida com motor A2212), revisões
+técnicas, registros de gravação do ESC, arquivos de impressão de teste e os
+firmwares de ensaio de bancada do C3 (sequência das fitas, medidor de bateria,
+teste do Hall com registro na flash e sondas de sinal).

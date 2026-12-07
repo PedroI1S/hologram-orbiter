@@ -19,3 +19,6 @@ firmware-backups/
 
 # Saída de compilação do Rust
 firmware/*/target/
+
+# Arquivos de impressão locais (versionados só na branch legacy)
+Hologram_Orbiter_v4/teste_impresso/

@@ -43,7 +43,7 @@ coletor.
 
 **A grandeza que governa tudo é a taxa de imagem**: 3 painéis × 30 rps = 90 Hz.
 A v4.0 substitui a base rígida e o motor A2212 da v3.0 (arquivados em
-[`legado/v3.0/`](legado/v3.0/)) pela arquitetura da variante `3.1-P.2`:
+[`legado/v3.0/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/legado/v3.0/)) pela arquitetura da variante `3.1-P.2`:
 
 - **Base suspensa em paralelogramo travável (PETG):** palco pendurado em 8
   hastes verticais de `1,5 × 1,5 mm` (`4,38 Hz` em translação, crítica ~263 RPM)
@@ -247,7 +247,7 @@ Chapa de `60 × 60 × 2 mm`.
 | Flange da torre | 4 × Ø4 em PCD 40 (`0°, 90°, 180°, 270°`) |
 | Alívio central | **Ø11 mm** (ampliado de Ø8 para livrar o fundo do AX-2810Q; `0,8 mm` de alma até furos M3 impressos em Ø3,4) |
 
-Os desenhos 1:1 estão em [`Hologram_Orbiter_v4/fabricacao/R01_suporte_motor_60x60_aluminio_2mm.dxf`](Hologram_Orbiter_v4/fabricacao/R01_suporte_motor_60x60_aluminio_2mm.dxf) e `.svg` (incluindo o disco da arruela de referência `Ø20 × Ø4,3`). Para bancada inicial em baixa rotação, existe a réplica provisória impressa em PLA 2 mm (`exports/stl/R01P_suporte_motor_PLA_provisorio.stl`, `R01P_arruela_eixo_M4_PLA_provisoria.stl` e [`teste_impresso/R01T_placa_teste_PLA_2mm_Creality.gcode`](Hologram_Orbiter_v4/teste_impresso/R01T_placa_teste_PLA_2mm_Creality.gcode)); ela **não substitui o alumínio de 2 mm na operação a 1800 RPM**.
+Os desenhos 1:1 estão em [`Hologram_Orbiter_v4/fabricacao/R01_suporte_motor_60x60_aluminio_2mm.dxf`](Hologram_Orbiter_v4/fabricacao/R01_suporte_motor_60x60_aluminio_2mm.dxf) e `.svg` (incluindo o disco da arruela de referência `Ø20 × Ø4,3`). Para bancada inicial em baixa rotação, existe a réplica provisória impressa em PLA 2 mm (`exports/stl/R01P_suporte_motor_PLA_provisorio.stl`, `R01P_arruela_eixo_M4_PLA_provisoria.stl` e [`teste_impresso/R01T_placa_teste_PLA_2mm_Creality.gcode`](https://github.com/PedroI1S/hologram-orbiter/blob/legacy/Hologram_Orbiter_v4/teste_impresso/R01T_placa_teste_PLA_2mm_Creality.gcode)); ela **não substitui o alumínio de 2 mm na operação a 1800 RPM**.
 
 ### 5.6 Contrapesos
 

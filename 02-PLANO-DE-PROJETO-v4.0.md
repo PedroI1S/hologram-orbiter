@@ -4,7 +4,7 @@
 paralelogramo travável (`3.1-P.2`)**, a **aranha reforçada em PETG** com baia
 **Ø80/84 × 47 mm**, a topologia óptica **SPI Quad** e o novo motor
 **AX-2810Q 750KV** a plano principal do projeto. A linha v3.0 (base rígida e
-motor A2212 920KV) foi arquivada em [`legado/v3.0/`](legado/v3.0/).
+motor A2212 920KV) foi arquivada em [`legado/v3.0/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/legado/v3.0/).
 
 **Provisório:** nenhuma peça do pacote v4.0 foi impressa na versão final nem
 validada em ensaio com o rotor montado. Operação e fabricação definitiva dos
@@ -38,10 +38,10 @@ Entregáveis finais:
 |---|---|
 | Ponto de operação | ✅ congelado — `r = 100 mm`, `1800 RPM`, `90 Hz` |
 | Acionamento | ✅ **AX-2810Q 750KV** (girando sem carga após refazer solda; falta sentido e tacômetro) · **ESC LittleBee Spring 20A** (`BLHeli_S 16.7`, gravado em 13/11 com `Brake on stop = On`, `Startup = 0,50`, `Demag = High`) · ESP32 da base (`firmware/esp32-base/`) |
-| Cadeia óptica | 🔄 **SPI Quad** implementada em placa perfurada ponto-a-ponto ([`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)) + firmware de bancada [`firmware/teste-fitas-c3/`](firmware/teste-fitas-c3/); falta integrar na baia do rotor |
+| Cadeia óptica | 🔄 **SPI Quad** implementada em placa perfurada ponto-a-ponto ([`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)) + firmware de bancada [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/); falta integrar na baia do rotor |
 | Imagem pelo celular | 🔄 planejada em `05 §9`; hardware em mãos, firmware de interface web a fazer |
 | Especificação & CAD v4.0 | ✅ pacote [`Hologram_Orbiter_v4/`](Hologram_Orbiter_v4/README.md) buildado — **69/69 critérios geométricos** e **16 STLs** validados por traçado de raios (modelos numéricos ainda não ensaiados fisicamente) |
-| Chapa provisória R01 | ✅ G-code PLA gerado ([`teste_impresso/`](Hologram_Orbiter_v4/teste_impresso/)) com furo central Ø11 + arruela provisória Ø20×Ø4,5; corte de alumínio 2 mm pendente |
+| Chapa provisória R01 | ✅ G-code PLA gerado ([`teste_impresso/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/Hologram_Orbiter_v4/teste_impresso/)) com furo central Ø11 + arruela provisória Ø20×Ø4,5; corte de alumínio 2 mm pendente |
 | Medições pendentes | ⚠️ altura exata do corpo do motor (26 mm catálogo vs 29 mm medidos até o serrilhado), folga axial dos rolamentos, massa real dos chicotes 4 vias e peças em PETG/ABS |
 | Ensaios de giro | ⛔ suspensos na v3.0 por ruptura de braço (27/10); retomada na v4.0 após imprimir base/palco/aranha PETG e concluir C0 + verificação estática |
 
@@ -175,4 +175,4 @@ dupla/tripla) e página web na ESP32 da base.
 | [`06-PENDENCIAS-ABERTAS-v4.0.md`](06-PENDENCIAS-ABERTAS-v4.0.md) | bloqueadores e medições em aberto |
 | [`07-GLOSSARIO-E-PREMISSAS.md`](07-GLOSSARIO-E-PREMISSAS.md) | vocabulário e rastreabilidade (medido vs. assumido) |
 | [`Hologram_Orbiter_v4/README.md`](Hologram_Orbiter_v4/README.md) | pacote CAD, builds, STLs e guias de montagem |
-| [`legado/LEIA-ME.md`](legado/LEIA-ME.md) | arquivo morto: `v2.0`, `v2.1` e `v3.0` |
+| [`legado/LEIA-ME.md`](https://github.com/PedroI1S/hologram-orbiter/blob/legacy/legado/LEIA-ME.md) | arquivo morto: `v2.0`, `v2.1` e `v3.0` |

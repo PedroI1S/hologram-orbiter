@@ -5,7 +5,7 @@ ainda não liberadas.**
 A promoção para **v4.0** (14/11/2026) torna o conjunto **base suspensa em
 paralelogramo travável + aranha reforçada** (`3.1-P.2`) e o motor
 **`AX-2810Q 750KV`** o pacote principal do projeto. A versão `v3.0` (base rígida
-+ `A2212 920KV`) foi arquivada em [`../legado/v3.0/`](../legado/v3.0/).
++ `A2212 920KV`) foi arquivada em [`../legado/v3.0/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/legado/v3.0/).
 
 Principais alterações estruturais e mecânicas incorporadas nesta revisão:
 - **Aranha em PETG (`Ø92` / baia `Ø80/84 × 47 mm`):** aleta vertical em **D** +

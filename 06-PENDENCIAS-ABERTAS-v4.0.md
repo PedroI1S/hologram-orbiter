@@ -4,7 +4,7 @@ Lista unificada do que **falta medir, decidir ou validar em bancada** para o
 **Hologram Orbiter v4.0** (atualizada em 14/11/2026 após promoção da base em
 paralelogramo + aranha reforçada + motor `AX-2810Q 750KV` + `SPI Quad`).
 Pendências exclusivas da v3.0/A2212 permanecem arquivadas em
-[`legado/v3.0/`](legado/v3.0/).
+[`legado/v3.0/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/legado/v3.0/).
 
 ---
 
@@ -104,7 +104,7 @@ Confirmar no módulo real em carga (`≤ 4,25 A` provisórios) entre `7,2 V` e
 - **R02 (ruptura da aranha v3.0):** tratada estruturalmente na aranha v4.0
   (aleta em D + alma em asa + PETG) e na base em paralelogramo com `Brake on stop = On`.
 - **C10 (decisão cadeia vs. SPI Quad):** **SPI Quad adotado** como arquitetura
-  principal na placa perfurada ponto-a-ponto e em [`firmware/teste-fitas-c3/`](firmware/teste-fitas-c3/).
+  principal na placa perfurada ponto-a-ponto e em [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/).
 - **B'1 / C9 (eixo, alívio chapa e ajuste ESC):** eixo/base serrilhada do
   `AX-2810Q` medidos (`29 mm`, `M4`), chapa `R01` ampliada para **Ø11 mm**
   (com réplica PLA provisória em `teste_impresso/`), `R_ef` medida (`0,225 Ω`

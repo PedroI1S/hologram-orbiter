@@ -78,7 +78,7 @@ Face inferior da PCB a `Z = 6 mm`. Com FR4 de `1,6 mm` e SOIC de até aproximada
 
 Os resultados da revisão `r0.2` ficam em [`reports/VALIDACAO.md`](reports/VALIDACAO.md): zero violações ERC/DRC, zero conexões abertas e zero divergências de paridade no KiCad 10.0.7. Há conferência independente de geometria, continuidade entre camadas, folgas de cobre e equivalência de pinos entre tabela elétrica, esquemático e PCB. O DRC/ERC do KiCad e os arquivos exportados são verificados antes do empacotamento.
 
-Isso não demonstra integridade dos sinais nos fios reais. Com rotor parado, verificar três padrões independentes, ordem de bits do SPI quad, clock na entrada das três fitas, funcionamento do Hall e leitura da bateria (ver [`firmware/teste-fitas-c3/`](../../firmware/teste-fitas-c3/)). Começar com alimentação limitada e obedecer ao teto provisório de corrente/brilho do esquema 05. Se um driver de clock para três ramos não bastar, será necessário rever hardware/clock; esta placa não reserva um segundo CI.
+Isso não demonstra integridade dos sinais nos fios reais. Com rotor parado, verificar três padrões independentes, ordem de bits do SPI quad, clock na entrada das três fitas, funcionamento do Hall e leitura da bateria (ver [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/)). Começar com alimentação limitada e obedecer ao teto provisório de corrente/brilho do esquema 05. Se um driver de clock para três ramos não bastar, será necessário rever hardware/clock; esta placa não reserva um segundo CI.
 
 Ao programar o C3, confirmar o circuito da Super Mini real antes de alimentar simultaneamente por USB e buck; evitar realimentar fontes. Mudanças de massa/fiação exigem nova pesagem e balanceamento. Nenhuma pendência mecânica do rotor é encerrada pela interface.
 
@@ -90,7 +90,7 @@ Os scripts em `scripts/` geram e verificam o projeto KiCad; as ferramentas são 
 
 - [Esquema vigente (v4.0)](../../05-ESQUEMA-ELETRICO-v4.0.md): topologia SPI Quad vigente (4 fios por painel), alimentação, pinagem e requisitos de ensaio.
 - [Montagem ponto a ponto (perfboard ativa)](MONTAGEM-PONTO-A-PONTO.md): roteiro prático em execução para o protótipo sem PCB fabricada.
-- [Proposta SPI quad](../../revisoes/2026-09-21-PROPOSTA-SPI-QUAD.md): proposta original adotada na revisão e promovida na v4.0.
+- [Proposta SPI quad](https://github.com/PedroI1S/hologram-orbiter/blob/legacy/revisoes/2026-09-21-PROPOSTA-SPI-QUAD.md): proposta original adotada na revisão e promovida na v4.0.
 - [TI — SN74AHCT125](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf): pinagem, níveis e encapsulamento.
 - [Espressif — checklist C3](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/schematic-checklist.html): recomendação de filtro no ADC.
 

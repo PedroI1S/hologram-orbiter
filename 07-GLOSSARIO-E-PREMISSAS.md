@@ -280,7 +280,7 @@ Na v4.0, a gravação de `13/11/2026` no ESC manteve **`LPow Protect = Off`**,
 | Eletrônica **SPI Quad**, ESC e firmware | [`05-ESQUEMA-ELETRICO-v4.0.md`](05-ESQUEMA-ELETRICO-v4.0.md) |
 | O que o CAD mede na malha (`69/69`) | [`Hologram_Orbiter_v4/reports/ACEITACAO.md`](Hologram_Orbiter_v4/reports/ACEITACAO.md) |
 | O que ainda falta | [`06-PENDENCIAS-ABERTAS-v4.0.md`](06-PENDENCIAS-ABERTAS-v4.0.md) |
-| Documentação arquivada (`v3.0`, `v2.1`) | [`legado/LEIA-ME.md`](legado/LEIA-ME.md) |
+| Documentação arquivada (`v3.0`, `v2.1`) | [`legado/LEIA-ME.md`](https://github.com/PedroI1S/hologram-orbiter/blob/legacy/legado/LEIA-ME.md) |
 
 **Regra:** se um número aparecer em dois documentos com valores diferentes, o da
 especificação v4.0 (e de `Hologram_Orbiter_v4/CAD/parameters.json`) prevalece,

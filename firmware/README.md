@@ -3,11 +3,17 @@
 Conjunto de firmwares em Rust (`no_std` sobre `esp-hal`) para bancada e
 operação do **Hologram Orbiter v4.0**.
 
-| Pasta | O que é | Estado em 14/11/2026 |
+| Pasta | O que é | Placa |
 |---|---|---|
-| `controle-motor/` | Lógica pura do gerador de sinal do ESC (armação, partida linear ou overshoot, teto, parada, botões, teclas). Testada no Mac com `cargo test`. | **Ativo** (exige revisão de parâmetros e calibração de `CEILING_US` para `AX-2810Q` + suspensão `v4.0`) |
-| `esp32-base/` | Programa da ESP32 da base (`no_std`): liga `controle-motor` ao LEDC (50 Hz), botões, serial e watchdogs. | **Ativo** (última gravação de `30/10/2026` foi para ensaio sem aranha no antigo `A2212`) |
-| `teste-fitas-c3/` | Ensaio de bancada das três fitas **HD107S** no **ESP32-C3 Super Mini** pela placa de interface **SPI Quad** ponto a ponto. | **Ativo em bancada** (substituiu `../legado/v3.0/teste-fitas-esp32-base.rs`) |
+| `esp32-base/` | Programa da base, **v0.4.0**: gera o sinal do ESC (via `controle-motor`) no núcleo 1 e mantém o portal Wi-Fi (SoftAP `HologramOrbiter`, página em `192.168.4.1`) + ESP-NOW para o rotor no núcleo 0. Inclui as ferramentas `calibrar-esc`, `vibracao-mpu` e `teste-fitas`. | ESP32 (base) |
+| `controle-motor/` | Lógica pura do gerador de sinal do ESC (armação, partida, teto, parada, botões, teclas), testada no Mac com `cargo test`. | — (biblioteca) |
+| `rotor-pov/` | Firmware POV do rotor: SPI Quad com DMA para os 3 painéis, índice pelo Hall, medidor de bateria e cenas recebidas por ESP-NOW. | ESP32-C3 Super Mini (rotor) |
+| `protocolo-pov/` | Protocolo ESP-NOW comum à base e ao rotor (pacotes `HO`, CRC32, imagem 180 × 29 em RGB565). | — (biblioteca) |
+| `esc/` | Configuração BLHeli_S gravada no ESC em 13/11/2026 (`.bin` antes/depois, registro) e `blheli4way.py` para regravar por pyserial. | ESC BLHeli_S |
+
+Os firmwares de ensaio de bancada do C3 (`teste-fitas-c3`: sequência das fitas,
+medidor de bateria, teste do Hall com registro na flash e sondas de sinal) ficam
+na branch [`legacy`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3).
 
 ---
 
@@ -20,7 +26,7 @@ altera o motor para **`AX-2810Q 750KV`** (`Kt = 12,73 mN·m/A`,
 `R_efetiva = 0,225 Ω/fase`) e adota a **base suspensa em paralelogramo**
 (translação crítica em **`~263 RPM`**, modo *yaw* em **`~759 RPM`**).
 
-O ESC foi gravado e conferido em [`../esc_blheli_s_2026-11-13/`](../esc_blheli_s_2026-11-13/registro.md)
+O ESC foi gravado e conferido em [`../esc_blheli_s_2026-11-13/`](esc/registro.md)
 com **`Startup Power = 0,50`**, **`Demag = High`**, **`Brake on stop = On`** e
 PPM `1148–1832 µs`.
 
@@ -49,30 +55,37 @@ de `1680–1959 RPM`, acima dos critérios do Bloqueador D de [`../04-PLANO-DE-E
 
 ---
 
-## 2. Ensaio de bancada das fitas SPI Quad (`teste-fitas-c3/`)
+## 2. Rotor POV (`rotor-pov/` + `protocolo-pov/`)
 
-Firmware em `firmware/teste-fitas-c3/` para o **ESP32-C3 Super Mini** acionar as
-três fitas **HD107S** (protocolo APA102) em paralelo pela perfboard ponto a ponto
-([`../eletronica/interface/MONTAGEM-PONTO-A-PONTO.md`](../eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)),
-substituindo o teste antigo de ESP32 da base arquivado em
-[`../legado/v3.0/teste-fitas-esp32-base.rs`](../legado/v3.0/teste-fitas-esp32-base.rs).
+O ESP32-C3 do rotor desenha **180 colunas × 29 LEDs** por volta nos três painéis
+**HD107S** ao mesmo tempo, pela placa de interface **SPI Quad**
+([`../eletronica/interface/MONTAGEM-PONTO-A-PONTO.md`](../eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)).
 
 | Sinal | ESP32-C3 | `74AHCT125` (U1) | Destino |
 |---|---|---|---|
-| `CLK` (comum) | `GPIO10` | pino `2 → 3` | `R6/R10/R11 (33 Ω)` → Painéis 1, 2 e 3 |
-| `DATA P1` | `GPIO6` | pino `5 → 6` | Painel 1 |
-| `DATA P2` | `GPIO5` | pino `9 → 8` | Painel 2 |
-| `DATA P3` | `GPIO7` | pino `12 → 11` | Painel 3 |
+| `CLK` (comum, SPI2) | `GPIO10` | pino `2 → 3` | `R6/R10/R11 (33 Ω)` → Painéis 1, 2 e 3 |
+| `DATA P1` (SIO0) | `GPIO6` | pino `5 → 6` | Painel 1 |
+| `DATA P2` (SIO1) | `GPIO5` | pino `9 → 8` | Painel 2 |
+| `DATA P3` (SIO2) | `GPIO7` | pino `12 → 11` | Painel 3 |
+| SIO3 (sem uso) | `GPIO4` | — | — |
+| Índice (Hall A3144) | `GPIO3` | — | pull-up `10 kΩ` ao 3V3, borda de descida |
+| `V_BAT` | `GPIO0` | — | divisor `150 kΩ / 47 kΩ` |
 
-Parâmetros de segurança em bancada: `NUM_LEDS = 29`, brilho global `4/31`
-(`~0,25 A` por fita em branco pleno, `~0,75 A` total), clock `~250 kHz`
-(`HALF_BIT_US = 1`), executando: (0) identificação P1 vermelho / P2 verde / P3
-azul, (1) contagem cumulativa, (2) matiz defasada `120°` e (3) rampa de branco.
+O pulso do Hall marca o início da volta; o período medido divide a volta em 180
+colunas. A base envia cenas, texto ou uma imagem `180 × 29` pelo portal web
+(`POST /api/cmd`, `POST /api/image`, telemetria em `GET /api/telemetry`), que
+segue por ESP-NOW no canal 1 até o rotor.
 
 Compilar e gravar no ESP32-C3:
 
 ```bash
-cd firmware/teste-fitas-c3 && cargo run --release
+cd firmware/rotor-pov && cargo run --release
+```
+
+Para testar as cenas na bancada sem girar (simula 1800 RPM):
+
+```bash
+cd firmware/rotor-pov && cargo run --release --features simular-giro
 ```
 
 ---
@@ -131,7 +144,7 @@ espup install --targets esp32
 ```
 
 O `espup` grava `~/export-esp.sh` com o ligador Xtensa no `PATH`. Em bash/zsh,
-executar `. ~/export-esp.sh` antes de compilar para ESP32. (O `teste-fitas-c3`
+executar `. ~/export-esp.sh` antes de compilar para ESP32. (O `rotor-pov`
 usa alvo RISC-V do ESP32-C3.)
 
 ## Testar, compilar, gravar

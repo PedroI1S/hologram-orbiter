@@ -16,9 +16,9 @@ para o ESP32-C3 do rotor (somente imagem, nunca comando de motor).
 
 **Estado em 14/11/2026:** a topologia **SPI Quad** já está implementada na
 placa perfurada ponto-a-ponto ([`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md))
-e em teste inicial de bancada via [`firmware/teste-fitas-c3/`](firmware/teste-fitas-c3/).
+e em teste inicial de bancada via [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/).
 O motor AX-2810Q e o ESC foram gravados e testados sem carga em
-[`esc_blheli_s_2026-11-13/`](esc_blheli_s_2026-11-13/). A placa própria futura
+[`esc_blheli_s_2026-11-13/`](firmware/esc/). A placa própria futura
 prevista para a prateleira `Z = 28 mm` da baia Ø80/84×47 mm ainda não foi
 projetada.
 
@@ -145,7 +145,7 @@ Fonte 10–12 V (30 A) ──┬──► ESC LittleBee Spring 20A ──► AX-
 
 ### 7.1 Configuração do ESC gravada em 13/11/2026 (`BLHeli_S 16.7`)
 
-Registrado e verificado por releitura em [`esc_blheli_s_2026-11-13/`](esc_blheli_s_2026-11-13/):
+Registrado e verificado por releitura em [`esc_blheli_s_2026-11-13/`](firmware/esc/):
 
 | Parâmetro | Valor gravado | Motivo na v4.0 |
 |---|---|---|
