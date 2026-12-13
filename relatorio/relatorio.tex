@@ -1,0 +1,1010 @@
+% =====================================================================
+%  Relatório Final de Projeto — Oficina de Integração — UTFPR Pato Branco
+%  Hologram Orbiter: display volumétrico por persistência de visão
+%  Compilar com: tectonic relatorio.tex
+%  Figuras analíticas: uv run --with numpy --with matplotlib python figs/gera_figuras.py
+% =====================================================================
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.0cm,right=2.0cm,
+            columnsep=0.7cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{abstract}
+\usepackage{textcomp}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{utf}{HTML}{1F4E79}
+\definecolor{ok}{HTML}{2E7D32}
+\definecolor{parcial}{HTML}{C55A11}
+\definecolor{nao}{HTML}{B71C1C}
+
+\newcommand{\ok}{\textcolor{ok}{\textbf{atendido}}}
+\newcommand{\parcial}{\textcolor{parcial}{\textbf{parcial}}}
+\newcommand{\nao}{\textcolor{nao}{\textbf{não atendido}}}
+\newcommand{\nm}{\textcolor{nao}{\textbf{não medido}}}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{utf}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{5pt}{2pt}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\renewcommand{\abstractnamefont}{\normalfont\bfseries}
+\renewcommand{\abstracttextfont}{\normalfont\small}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\graphicspath{{figs/}}
+
+\begin{document}
+
+\makeatletter
+\twocolumn[
+\begin{@twocolumnfalse}
+\begin{center}
+  {\footnotesize
+   Ministério da Educação\\
+   \textbf{Universidade Tecnológica Federal do Paraná} --- Câmpus Pato Branco\\
+   Coordenação de Engenharia de Computação --- \textit{Oficina de Integração}\par}
+  \vspace{2pt}
+  {\color{utf}\rule{\textwidth}{0.8pt}}
+  \vspace{10pt}
+
+  {\LARGE\bfseries Hologram Orbiter: relatório final de projeto\\[2pt]
+   {\Large display volumétrico por persistência de visão}\par}
+  \vspace{10pt}
+
+  {\normalsize Pedro Mariano dos Santos \quad$\cdot$\quad
+   Marlon Mezomo Gotardo \quad$\cdot$\quad
+   Rodrigo Rodriguez Tato Gama da Silva\par}
+  \vspace{3pt}
+  {\small Orientador: Prof. Gustavo Weber Denardin\par}
+  \vspace{2pt}
+  {\footnotesize Pato Branco, dezembro de 2026\par}
+  \vspace{2pt}
+  {\footnotesize Repositório: \url{https://github.com/PedroI1S/hologram-orbiter}\par}
+\end{center}
+\vspace{6pt}
+
+\begin{minipage}{0.88\textwidth}
+\hfill
+\begin{minipage}{\textwidth}
+\small
+\noindent\textbf{Resumo---}Este relatório encerra o projeto Hologram Orbiter,
+um display volumétrico por persistência de visão em que três painéis de LEDs
+giram em torno de um eixo vertical e desenham uma imagem cilíndrica de
+$\varnothing$208~$\times$~201~mm com 29~$\times$~180 pixels. A proposta de
+setembro de 2026 fixou o ponto de operação em 1800~rpm e 90~Hz de imagem e
+organizou a execução em portões de ensaio com critérios numéricos. O protótipo
+entregue difere da proposta em quase todos os subsistemas: a base rígida deu
+lugar a um palco suspenso em paralelogramo, o motor A2212 de 920~KV foi
+substituído por um AX-2810Q de 750~KV, a cadeia de LEDs virou um barramento
+SPI Quad com três linhas de dados paralelas e a placa de controle ganhou um
+portal Wi-Fi que envia imagens ao rotor por ESP-NOW. O conjunto completo
+exibiu imagem POV estável a cerca de 660~rpm (33 quadros por segundo) por
+5 a 10 minutos, sem dano. A rotação de projeto não chegou a ser ensaiada:
+por falta de tempo e pelo histórico de quebras, a equipe parou no primeiro
+ponto estável. Para o mesmo comando, o modelo do acionamento previa cerca de
+970~rpm, o que sugere arrasto cerca de cinco vezes maior que o estimado ---
+hipótese que ainda depende de medição de corrente. São apresentados o histórico das versões,
+as falhas e suas causas prováveis, a comparação entre o planejado e o obtido,
+as limitações conhecidas e uma comparação com os produtos comerciais da mesma
+classe.\par
+\vspace{3pt}
+\noindent\textbf{Palavras-chave---}persistência de visão; display volumétrico;
+motor brushless; dinâmica de rotores; sistemas embarcados; Rust.
+\end{minipage}
+\hfill
+\end{minipage}
+\vspace{14pt}
+\end{@twocolumnfalse}
+]
+\makeatother
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+Displays por persistência de visão (POV) formam imagens deslocando
+rapidamente uma coluna de LEDs: o olho integra a luz ao longo de algumas
+dezenas de milissegundos e percebe a trajetória como uma superfície
+contínua. Quando o deslocamento é uma rotação em torno de um eixo vertical, a
+superfície varrida é um cilindro visível de qualquer lado, e o aparelho
+pertence à família dos \emph{swept-volume displays} \cite{blundell2000,favalora2005}.
+
+A proposta deste projeto \cite{proposta} partiu de versões anteriores do
+protótipo, todas construídas pela equipe (v1.0, v2.0 e v2.1), e fixou três decisões: três painéis igualmente
+espaçados, para obter 90~Hz de imagem a 1800~rpm em vez de 5400~rpm com uma
+pá; raio de 100~mm, porque a potência aerodinâmica cresce com o cubo do raio;
+e uma disciplina de ensaio em portões (G0 a G5), nos quais nenhuma fase
+começa antes de a anterior atender critérios numéricos medidos em bancada.
+
+Este relatório registra o que de fato foi construído e medido entre setembro
+e dezembro de 2026. A Seção~\ref{sec:historico} reconstrói o histórico de
+versões e decisões; a Seção~\ref{sec:arquitetura} descreve a arquitetura
+entregue; a Seção~\ref{sec:resultados} confronta os resultados com as metas
+da proposta; as Seções~\ref{sec:desafios} e \ref{sec:limitacoes} tratam dos
+desafios e das limitações; a Seção~\ref{sec:mercado} compara o protótipo com
+os produtos comerciais; e as seções finais reúnem lições aprendidas,
+trabalhos futuros e conclusões. O objetivo é que o documento sirva tanto de
+prestação de contas quanto de ponto de partida para quem der continuidade ao
+projeto, já que todo o material --- CAD paramétrico, memória de cálculo,
+firmware e registros de ensaio --- está publicado no repositório
+\cite{repositorio}.
+
+% =====================================================================
+\section{Histórico do projeto}
+\label{sec:historico}
+% =====================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{linha_do_tempo.pdf}
+  \caption{Linha do tempo do projeto. As barras comparam a janela da
+  proposta (08/09 a 09/11) com a execução real (02/09 a 07/12). Em vermelho,
+  os dois eventos de bancada que reorientaram o projeto: a ruptura de um
+  braço da aranha na partida com chute e a oscilação na aceleração até
+  1300~\textmu s.}
+  \label{fig:linha}
+\end{figure*}
+
+\subsection{Antecedentes: v1.0, v2.0 e v2.1}
+
+As primeiras versões do protótipo foram construídas pela equipe antes da
+criação do repositório. A v1.0 tinha uma base solta e apenas duas hastes de
+LEDs, com aranha de 130~mm de raio; não agradou como desenho e não chegaria a
+uma imagem aceitável. A v2.0 girava a 1200~rpm com raio de 130~mm e entregava 60~Hz de imagem, com
+cintilação perceptível na visão periférica. A v2.1 tentou chegar a 90~Hz
+subindo a rotação para 1800~rpm sem alterar o raio. Uma auditoria da
+equipe, feita com apoio de modelos de IA em 1\textsuperscript{o} de
+setembro, encontrou 24 não conformidades nessa
+versão, entre elas uma força centrífuga publicada 71 vezes menor que a real
+(2,26~N contra 161,7~N), um caso térmico inválido e um limite de corrente sem
+derivação. A conclusão da auditoria foi que a variável errada era o raio: a
+1800~rpm e 130~mm, o motor A2212 precisaria de cerca de 10~A de fase e
+chegaria a 101~\textdegree C.
+
+\subsection{v3.0: o projeto da proposta}
+
+A v3.0 (2 e 3 de setembro) reduziu o raio para 100~mm e introduziu o gerador
+paramétrico do CAD em Blender e Python, com verificação automática da malha
+exportada e sondagem por raios para detectar furos fechados e membranas
+internas. Passou por uma revisão da equipe e chegou à revisão 3.0.3 com 54
+critérios geométricos atendidos. Foi essa a versão descrita na proposta
+entregue em 8 de setembro (Figura~\ref{fig:montagens}a): base rígida com torre
+integrada, motor A2212 de 920~KV, aranha de três braços, painéis em ABS e uma
+cadeia de LEDs ligada a um Arduino na base.
+
+Ainda em setembro, duas mudanças de arquitetura entraram antes de qualquer
+peça girar. A primeira foi o barramento \emph{SPI Quad} (21/09): em vez de
+encadear as três fitas, um relógio comum e três linhas de dados independentes
+alimentam os três painéis em paralelo, o que divide por três o tempo de cada
+coluna. A segunda foi trocar o Arduino da base por um ESP32, para que a
+imagem pudesse ser enviada pelo celular.
+
+\subsection{Primeiros giros e falhas (outubro)}
+
+A furação do motor foi corrigida em 14 de outubro: o padrão de 16/19~mm do
+A2212 é em cruz, não em quadrado. Em 19 de outubro o motor girou pela primeira
+vez sem rotor, comandado pelo novo firmware em Rust da base, e o sentido
+anti-horário foi confirmado. No mesmo dia ficou claro que a rampa longa
+prevista na proposta (12~s até 1200~\textmu s) não partia o rotor: o
+controlador BLHeli\_S, sem sensor de posição, perde o sincronismo com um rotor
+de inércia cerca de cem vezes maior que a de uma hélice. Foi então
+implementada, e modelada numericamente, uma partida com \emph{chute}: subida
+a 1400~\textmu s, retenção de 2~s e descida controlada até o alvo.
+
+Em 27 de outubro veio a falha mais séria do projeto: o chute levou um braço
+da aranha à ruptura junto ao cubo, e a frenagem automática que se seguia
+aumentou drasticamente a oscilação do conjunto. A base estava presa a uma
+chapa de madeira por apenas dois pontos opostos, por falta de espaço, contra
+os três ou quatro previstos no plano de ensaios. Depois disso a partida
+passou a ser manual, pelo terminal; o chute continua no firmware, mas não é
+usado e não foi validado na v4.0. Três dias depois, já com a torre
+reimpressa maciça em PETG e um rotor de 179,5~g sem circuito, o motor girou
+bem a 1200~\textmu s mas entrou em oscilação persistente ao acelerar para
+1300~\textmu s, e o ensaio foi interrompido. A análise de frequências
+indicou que a terceira harmônica da rotação poderia cruzar a primeira
+frequência natural da torre (53--64~Hz pelas estimativas) nessa faixa, sem
+que fosse possível confirmar a hipótese sem medição.
+
+\subsection{v4.0: base suspensa e novo motor (novembro)}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[b]{0.43\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{montagem_v3.jpg}
+    \caption{v3.0 (proposta): base rígida, torre tubular, A2212.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.50\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{montagem.png}
+    \caption{v4.0 (entregue): palco suspenso em 8 hastes, aranha reforçada,
+    AX-2810Q.}
+  \end{subfigure}
+  \caption{Evolução da montagem no modelo paramétrico. Em transparência, o
+  envelope varrido de $\varnothing$208~$\times$~201~mm. A base cônica da v4.0
+  sustenta o palco por oito hastes verticais de PETG de
+  1,5~$\times$~1,5~mm, com trava reversível para operar rígido.}
+  \label{fig:montagens}
+\end{figure*}
+
+A falha de outubro levou a desenvolver, em paralelo à v3.0, uma variante com
+o palco do motor pendurado em oito hastes flexíveis formando um paralelogramo
+(variante 3.1-P). A ideia era deslocar a primeira frequência lateral do
+conjunto para bem abaixo da rotação de operação, de modo que o rotor
+atravessasse a ressonância na partida e operasse num regime em que a
+estrutura isola a mesa em vez de amplificar. As revisões da equipe na fase
+de projeto previam com segurança apenas que a suspensão reduziria de 24 a 40
+vezes a força transmitida à mesa; por precaução, o palco foi feito travável:
+oito parafusos (quatro radiais M3~$\times$~40 e quatro verticais) permitem
+operar rígido ou suspenso com as mesmas peças.
+
+Na prática, o resultado foi melhor que o previsto. Com a v4.0 montada, a
+suspensão melhorou visivelmente a estabilidade da imagem e reduziu a
+vibração. Mesmo permitindo uma oscilação maior do palco, ela evita a
+inclinação da torre e retira o esforço de cisalhamento que se concentrava na
+base da torre e na raiz dos braços da aranha --- justamente as regiões que
+falharam na estrutura rígida.
+
+Na mesma semana o A2212 foi substituído pelo AX-2810Q de 750~KV, que não
+cabia na aranha antiga. As cotas que o catálogo não publica (altura do
+assento, eixo liso de $\varnothing$4~$\times$~5~mm, rosca M4, furação) foram
+medidas com paquímetro e levadas ao gerador. A aranha ganhou uma aleta em D
+e uma alma em perfil de asa invertido na raiz dos braços, a baia de
+eletrônica foi ampliada para $\varnothing$80~mm porque a fiação ocupou mais
+espaço que o previsto, e o ESC foi regravado para o novo motor. Em 14 de
+novembro a variante foi promovida a v4.0 e a v3.0 arquivada.
+
+\subsection{Fabricação, integração e entrega (novembro e dezembro)}
+
+A base de $\varnothing$280~mm não cabia na mesa de 220~mm da impressora
+disponível; criou-se uma variante dividida em quatro setores aparafusados
+(04V). Em dezembro foram integrados o sensor Hall e o medidor de bateria do
+rotor, o firmware POV com SPI Quad e DMA, e o portal Wi-Fi da base. Em
+7 de dezembro, o conjunto completo girou a 1250~\textmu s, cerca de 660~rpm e
+33 quadros por segundo, por 5 a 10 minutos, exibindo a imagem sem dano ---
+o resultado de entrega.
+
+% =====================================================================
+\section{Fundamentação revisitada}
+% =====================================================================
+
+As relações que guiaram o projeto continuam válidas; o que mudou foram os
+valores numéricos. Com $N_p$ painéis e rotação $n$ em voltas por segundo, a
+taxa de imagem é
+
+\begin{equation}
+f_{\mathrm{img}} = N_p\,n ,
+\label{eq:fimg}
+\end{equation}
+
+\noindent de modo que 1800~rpm dão 90~Hz e os 660~rpm do ensaio final dão
+33~Hz. A potência aerodinâmica de um painel a raio $r$ é \cite{white2011,hoerner1965}
+
+\begin{equation}
+P_{\mathrm{aero}} = \tfrac{1}{2}\,\rho\,C_d\,A\,\omega^3 r^3 ,
+\qquad
+T_{\mathrm{aero}} = \frac{P_{\mathrm{aero}}}{\omega} \propto \omega^2 ,
+\label{eq:arrasto}
+\end{equation}
+
+\noindent e o torque correspondente cresce com o quadrado da rotação. Para o
+AX-2810Q,
+
+\begin{equation}
+K_t = \frac{60}{2\pi K_v} = \frac{9{,}549}{750} = 12{,}73~\mathrm{mN{\cdot}m/A},
+\label{eq:kt}
+\end{equation}
+
+\noindent 23\% acima do A2212: para o mesmo torque, o novo motor precisa de
+menos corrente. O controlador não tem malha fechada de rotação. A relação
+entre o pulso de comando e a rotação vem de um modelo médio em que o ciclo
+útil cresce linearmente com o pulso entre 1148 e 1832~\textmu s e equilibra a
+força contraeletromotriz mais a queda resistiva da corrente de arrasto:
+
+\begin{equation}
+d\,V = K_t\,\omega + R\,\frac{T_{\mathrm{aero}}(\omega)}{K_t},
+\qquad
+d = \frac{t_{\mathrm{pulso}} - 1148}{684}.
+\label{eq:modelo}
+\end{equation}
+
+\noindent Esse modelo é a ponte entre o que o firmware comanda e o que o
+rotor faz, e o ensaio final mostrou que ele superestima a rotação
+(Seção~\ref{sec:ensaio}).
+
+Por fim, a carga centrífuga $F_c = m\omega^2 r$ e a energia cinética
+$E = \tfrac{1}{2}J\omega^2$ caem com o quadrado da rotação. No ponto de
+projeto, cada painel de 45~g sofre cerca de 160~N e o rotor guarda 27,6~J; a
+660~rpm, esses valores caem para 21~N e 3,7~J. Isso explica por que o ensaio
+final não oferecia risco estrutural relevante e por que o teto do firmware foi
+reduzido antes de qualquer tentativa de subir a rotação.
+
+% =====================================================================
+\section{Arquitetura entregue}
+\label{sec:arquitetura}
+% =====================================================================
+
+\subsection{Mecânica}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{aranha_perspectiva.png}
+    \caption{Aranha PETG com aleta em D e alma em asa invertida.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{palco_perspectiva.png}
+    \caption{Palco com torre maciça $\varnothing$40 e ganchos de cabo.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{montagem_baia.png}
+    \caption{Baia de eletrônica $\varnothing$80~$\times$~47~mm.}
+  \end{subfigure}
+  \caption{Peças principais da v4.0, renderizadas pelo próprio gerador
+  paramétrico.}
+  \label{fig:pecas}
+\end{figure*}
+
+A estrutura tem quatro conjuntos (Figuras~\ref{fig:montagens}b e
+\ref{fig:pecas}):
+
+\begin{itemize}
+  \item \textbf{Base fixa} cônica de $\varnothing$280~mm com quatro abas de
+    grampo, batentes laterais e alojamentos para EVA. Para caber na
+    impressora de 220~mm, existe a variante 04V em quatro setores unidos por
+    doze parafusos M3.
+  \item \textbf{Palco suspenso} com torre maciça de $\varnothing$40~mm,
+    pendurado em oito hastes de PETG de 1,5~$\times$~1,5~mm. Pelo modelo, o
+    modo de translação fica em 4,38~Hz (263~rpm), o de giro do palco em
+    12,66~Hz (759~rpm) e o balanço acoplado à torre em 89,3~Hz. Uma bandeja
+    opcional de quatro cubas com óleo de silicone de 10\,000~cSt
+    amortece os dois primeiros modos; o protótipo foi ensaiado sem óleo.
+  \item \textbf{Aranha} de PETG com cubo de $\varnothing$92~mm e baia de
+    $\varnothing$80~$\times$~47~mm para a eletrônica de bordo e a bateria.
+    Os braços têm aleta vertical em D e alma inferior em perfil de asa
+    invertido, carenados para reduzir o arrasto da própria estrutura.
+  \item \textbf{Três painéis} de ABS que alojam as fitas HD107S no raio de
+    100~mm, presos por espigas de 11~$\times$~6~mm e parafusos M3.
+\end{itemize}
+
+A massa nominal do rotor no CAD é de 352~g, contra um teto de projeto de
+420~g; as peças reais e os chicotes não foram pesados individualmente.
+
+\subsection{Acionamento}
+
+O motor é um AX-2810Q de 750~KV (campânula de $\varnothing$35~mm,
+resistência efetiva medida de 0,225~$\Omega$ por fase), acionado por um ESC
+LittleBee de 20~A com BLHeli\_S 16.7. A configuração gravada em 13 de novembro
+usa \emph{Startup Power} 0,50, compensação de desmagnetização alta e
+\emph{Brake on stop} ligado, para que o rotor atravesse rapidamente o modo de
+translação na parada. A frenagem devolve energia ao barramento, o que torna
+obrigatório um grampo ou resistor de descarga junto à fonte de bancada de
+10--12~V com limite de 30~A. O motor é preso ao palco por uma chapa de
+alumínio de 2~mm (60~$\times$~60~mm, furo central de $\varnothing$11~mm),
+cortada a partir do DXF gerado pelo CAD.
+
+\subsection{Eletrônica de bordo}
+
+O rotor carrega a própria alimentação: uma bateria LiFePO$_4$ 2S de 800~mAh
+(6,0--7,2~V), um regulador \emph{buck} de 5~V e um ESP32-C3 Super Mini. O
+deslocador de nível 74AHCT125 converte os 3,3~V do microcontrolador para os
+5~V das fitas em quatro canais: um relógio comum (GPIO10) e uma linha de
+dados por painel. O sensor Hall A3144, alimentado em 5~V com saída em coletor
+aberto puxada para 3,3~V, gera um pulso por volta ao passar pelo ímã fixo na
+torre. Um divisor de 150~k$\Omega$/47~k$\Omega$ leva a tensão da bateria ao
+ADC do GPIO0. A interface foi montada numa placa de cobre corroída em
+ácido, projetada pela equipe no Fusion e adotada junto com a transição para a
+estrutura da v4.0. A PCB de referência em KiCad (r0.2) publicada no
+repositório não chegou a ser fabricada.
+
+\subsection{Firmware}
+
+Os firmwares foram escritos em Rust sem sistema operacional
+(\texttt{no\_std}), sobre a biblioteca \texttt{esp-hal} \cite{esphal}:
+
+\begin{itemize}
+  \item \textbf{\texttt{controle-motor}}: a lógica do sinal do ESC, separada
+    do hardware e testada no computador (39 testes): armação, rampa linear
+    (a partida com chute existe, mas não é usada), alvo limitado entre um mínimo e um teto, parada
+    suave e \emph{watchdog} de 500~ms.
+  \item \textbf{\texttt{esp32-base}} (v0.4.0): usa os dois núcleos do ESP32.
+    O núcleo 1 gera o sinal de 50~Hz do ESC; o núcleo 0 mantém um ponto de
+    acesso Wi-Fi, um servidor HTTP com a página de controle e o enlace
+    ESP-NOW com o rotor, por onde descem imagens e sobem rotação, quadros
+    por segundo e tensão da bateria.
+  \item \textbf{\texttt{rotor-pov}} (v0.2.0): mede o período entre pulsos do
+    Hall, divide a volta em 180 colunas e envia cada coluna às três fitas
+    pelo periférico SPI em modo Quad com DMA, a 8~MHz (cerca de 124~\textmu s
+    por coluna, contra uma janela de 185~\textmu s a 1800~rpm).
+  \item \textbf{\texttt{protocolo-pov}}: formato comum das mensagens
+    ESP-NOW (imagem 180~$\times$~29 em RGB565, fragmentada, com CRC32).
+\end{itemize}
+
+\subsection{CAD paramétrico e verificação}
+
+Todas as peças saem de um único arquivo de parâmetros. O gerador produz 16
+STLs, o DXF da chapa do motor, o arquivo \texttt{.blend} editável, 31 vistas
+de inspeção e os relatórios de aceitação. Na v4.0 são 76 critérios
+verificados automaticamente sobre a malha exportada, incluindo sondagem por
+raios dos furos e um teste de colisão booleano ao longo do curso da
+suspensão. A memória numérica de cargas, frequências, corrente, temperatura e
+partida é gerada pelo mesmo processo e publicada junto com as peças.
+
+% =====================================================================
+\section{Resultados}
+\label{sec:resultados}
+% =====================================================================
+
+\subsection{Situação dos portões de ensaio}
+
+A Tabela~\ref{tab:portoes} resume, sem atenuantes, o estado de cada portão
+definido na proposta. Os portões foram concebidos como sequenciais; na
+prática, a pressão do prazo fez com que G4 (integração óptica) fosse
+executado com G3 (bloqueadores de rotação) incompleto, porque a
+instrumentação de vibração, temperatura e rotação não ficou disponível a
+tempo.
+
+\begin{table}[t]
+\centering
+\caption{Estado final dos portões de ensaio da proposta.}
+\label{tab:portoes}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}l L l@{}}
+\toprule
+\textbf{Portão} & \textbf{Critério} & \textbf{Situação} \\
+\midrule
+G0 & CAD verificado (54 critérios na v3.0; 76 na v4.0) & \ok \\
+G1 & Massa, $\Delta m \le 0{,}084$~g e raio das peças & \nm \\
+G2 & Rotor montado, gira à mão, contenção & \parcial \\
+G3-A & Potência $\le 20$~W a 1800~rpm & \nao \\
+G3-B & Motor $< 55$~\textdegree C; fluência $< 0{,}5$~mm & \nm \\
+G3-C & Vibração $\le 0{,}20$~g; $f_n$ por FFT & \nm \\
+G3-D & 10 partidas em 10; pico de corrente & \parcial \\
+G4 & Imagem estável a 1800~rpm & \parcial \\
+G5 & Validação visual a 1, 2 e 3~m & \parcial \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{O que foi validado}
+
+\begin{itemize}
+  \item \textbf{Geometria e montagem}: as peças da v4.0 foram impressas e
+    montadas; as cotas medidas do motor foram incorporadas ao CAD e o
+    conjunto fechou sem interferências.
+  \item \textbf{Sentido de giro}: anti-horário visto de cima, confirmado com
+    o motor livre.
+  \item \textbf{Sensor de índice}: polaridade confirmada (o polo sul do ímã
+    leva a saída a nível baixo); 14 passagens do ímã em 14 detectadas e 29
+    pulsos limpos girando à mão.
+  \item \textbf{Medidor de bateria}: depois de corrigido um mau contato no
+    divisor, a leitura do ADC coincidiu com o multímetro (6,6~V no pack).
+  \item \textbf{Barramento SPI Quad}: as três fitas acendem em paralelo com
+    relógio comum, com níveis conferidos por sondagem estática pino a pino.
+  \item \textbf{Enlace sem fio}: portal da base acessível pelo celular e
+    telemetria de rotação, quadros por segundo e bateria recebida do rotor.
+  \item \textbf{Operação POV}: imagem formada e estável a cerca de
+    660~rpm por 5 a 10 minutos, com base suspensa e sem óleo.
+\end{itemize}
+
+\subsection{Ensaio final de 7 de dezembro}
+\label{sec:ensaio}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{acionamento.pdf}
+  \caption{(a)~Rotação prevista pelo modelo médio da Eq.~\eqref{eq:modelo}
+  com a fonte em 10,4~V, tensão medida no ensaio, com as zonas de
+  ressonância estimadas do palco sem óleo ($\pm$15\% em torno de cada modo) e
+  o ponto medido em 1250~\textmu s. (b)~Torque de arrasto de projeto contra o
+  torque implícito no ensaio, extrapolado com $T \propto n^2$ (hipótese, não
+  medição).}
+  \label{fig:acionamento}
+\end{figure*}
+
+Com o rotor completo, a 1250~\textmu s, a telemetria indicou 33 quadros por
+segundo. Como o firmware calcula $\mathrm{FPS} = 3\,n$, isso corresponde a
+11 voltas por segundo, ou 660~rpm. Com a fonte em 10,4~V, o modelo da
+Eq.~\eqref{eq:modelo} previa 967~rpm para o mesmo pulso
+(Figura~\ref{fig:acionamento}a).
+
+Invertendo o modelo no ponto medido, o torque de arrasto a 660~rpm seria de
+cerca de 38~mN$\cdot$m, quando o projeto previa 51~mN$\cdot$m \emph{a
+1800~rpm}. Extrapolando com $T\propto n^2$, o torque necessário a 1800~rpm
+ficaria perto de 0,28~N$\cdot$m (Figura~\ref{fig:acionamento}b), cerca de
+5,5 vezes o previsto, o que corresponderia a 22~A de fase no AX-2810Q. Essa
+conta é uma hipótese, não um limite medido. O ciclo útil real do ESC em baixa
+aceleração não é necessariamente linear com o pulso, e um erro nessa relação
+apareceria como ``arrasto'' na inversão do modelo. A equipe não testou
+rotações acima de 1250~\textmu s, por falta de tempo e pelo histórico de
+quebras, e a avaliação de bancada é que o teto real do conjunto é bem
+superior. A forma direta de decidir é ler a corrente da fonte a
+1250~\textmu s: o modelo de projeto prevê cerca de 0,2~A a 10,4~V, e o
+arrasto alto implicaria cerca de 0,5~A.
+
+Um segundo resultado do mesmo ensaio diz respeito à dinâmica. Os 660~rpm
+caem dentro da faixa estimada para o modo de giro do palco (645--873~rpm),
+e mesmo assim o conjunto operou sem vibração preocupante por vários minutos,
+sem o óleo de amortecimento. Isso sugere que esse modo é pouco excitado pelo
+desbalanceamento, como esperado para um modo de torção em torno do eixo, ou
+que sua frequência real difere da estimada. Em ambos os casos a margem foi
+observada, não medida.
+
+Depois do ensaio, o teto do firmware foi reduzido de 1831~\textmu s --- um
+valor de teste usado sem a aranha, que o modelo associa a cerca de
+4000~rpm e quase cinco vezes a carga centrífuga de projeto --- para
+1300~\textmu s, até que haja medições de pulso, tensão e rotação em mais
+pontos.
+
+\subsection{Expectativas e realidade}
+
+A Tabela~\ref{tab:expectativa} confronta os números da proposta com o que
+foi construído e medido.
+
+\begin{table*}[t]
+\centering
+\caption{Proposta (setembro de 2026) contra protótipo entregue (dezembro de 2026).}
+\label{tab:expectativa}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l L L L@{}}
+\toprule
+\textbf{Item} & \textbf{Proposta} & \textbf{Entregue} & \textbf{Comentário} \\
+\midrule
+Rotação & 1800 rpm & $\approx$660 rpm (1250 \textmu s) & teto atual em 1300 \textmu s \\
+Taxa de imagem & 90 Hz & 33 Hz & na faixa dos produtos comerciais \\
+Resolução & 29 $\times$ 180 & 29 $\times$ 180 & implementada no firmware \\
+Envelope & $\varnothing$208 $\times$ 201 mm & $\varnothing$208 $\times$ 201 mm & mantido em todas as revisões \\
+Motor & A2212 920 KV & AX-2810Q 750 KV & $K_t$ 23\% maior \\
+Estrutura fixa & torre rígida integrada à base & palco suspenso em 8 hastes, travável & após ruptura da aranha \\
+Torre & tubo $\varnothing$30/22 em ABS & maciça $\varnothing$40 em PETG & rigidez e simplicidade \\
+Massa do rotor & 278,6 g & 352 g (CAD) & reforço da aranha e baia maior \\
+Barramento das fitas & cadeia única & SPI Quad (3 dados paralelos) & 1/3 do tempo por coluna \\
+Controle na base & Arduino & ESP32 com portal Wi-Fi e ESP-NOW & imagem enviada pelo celular \\
+Partida & rampa longa & manual, pelo terminal & chute quebrou a aranha \\
+Eletrônica de bordo & não especificada & placa de cobre (Fusion, ácido) & PCB KiCad não fabricada \\
+Potência a 1800 rpm & $\le$ 20 W & não medida & 1800 rpm não ensaiados \\
+Temperatura do motor & $<$ 55 \textdegree C & não medida & --- \\
+Vibração a 30 Hz & $\le$ 0,20 g & não medida & MPU6050 defeituoso \\
+Critérios do CAD & 54 & 76 & suspensão e colisões \\
+Cronograma & 9 semanas (até 09/11) & 13 semanas (até 07/12) & +4 semanas \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+O padrão que emerge é claro: as metas de \emph{forma} --- envelope,
+resolução, arquitetura óptica e eletrônica --- foram cumpridas ou superadas,
+com recursos que a proposta não previa, como o envio de imagens pelo celular.
+As metas de \emph{desempenho dinâmico} --- rotação, taxa de imagem, potência,
+temperatura e vibração --- não foram atingidas ou não puderam ser medidas.
+Os obstáculos não estiveram na eletrônica nem no firmware, mas na mecânica
+do rotor e no tempo consumido pelas falhas estruturais, exatamente na frente
+que a proposta apontava como a de maior risco.
+
+\subsection{Custo estimado}
+\label{sec:custo}
+
+Parte do material veio da própria universidade, e as compras não foram
+registradas item a item, de modo que o custo real do protótipo não pode ser
+somado. A Tabela~\ref{tab:custo} estima, em vez disso, quanto custaria
+comprar hoje os componentes de \emph{uma} unidade da v4.0. Os preços são de
+anúncios do varejo brasileiro consultados em 9 de dezembro de 2026; o motor
+e a fita, sem oferta nacional equivalente, foram estimados a partir do preço
+no exterior (cerca de 35~euros e 32~dólares) com frete e impostos de
+importação. Os itens pequenos são estimativas de ordem de grandeza.
+
+\begin{table}[t]
+\centering
+\caption{Custo estimado de uma unidade da v4.0, a preços de varejo de
+dezembro de 2026.}
+\label{tab:custo}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}L r@{}}
+\toprule
+\textbf{Item} & \textbf{R\$} \\
+\midrule
+Filamento: $\approx$1,1~kg de PETG e 0,4~kg de ABS & 105 \\
+Ferragens M3/M4, chapa de alumínio, trava-rosca & 65 \\
+Motor AX-2810Q 750~KV & 180 \\
+ESC LittleBee 20~A & 75 \\
+ESP32 DevKit da base e botões & 50 \\
+Fonte chaveada 12~V / 30~A$^{*}$ & 130 \\
+\midrule
+Fita HD107S 144~LED/m (1~m para 87 LEDs) & 190 \\
+ESP32-C3 Super Mini & 40 \\
+Bateria LiFePO$_4$ 2S 800~mAh & 80 \\
+Buck, 74AHCT125, passivos, Hall, ímã, capacitor & 50 \\
+Placa de cobre e percloreto & 25 \\
+Chave, fusível, conectores e fios & 30 \\
+\midrule
+\textbf{Subtotal do aparelho} & \textbf{1020} \\
+Carregador com modo LiFe & 120 \\
+\textbf{Total} & \textbf{$\approx$1140} \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\parbox{\columnwidth}{\scriptsize $^{*}$Nos ensaios foi usada a fonte de
+bancada do laboratório; a linha corresponde a uma fonte chaveada que bastaria
+para o aparelho.}
+\end{table}
+
+Uma unidade custaria, portanto, cerca de R\$~1,1~mil, numa faixa plausível
+de R\$~0,9 a 1,4~mil. Os itens mais caros são a fita de LEDs, o motor e a
+fonte; a estrutura impressa, apesar de ser a maior parte do volume, custa
+cerca de 10\% do total. A conta não inclui a contenção em policarbonato,
+que um produto exigiria (cerca de R\$~150 a 300 a mais), nem a
+infraestrutura usada e não comprada: impressora, fonte de bancada,
+multímetro, estação de solda e as horas de trabalho da equipe.
+
+O custo do \emph{desenvolvimento} foi maior que o de uma unidade. Somam-se
+o motor A2212 e o Arduino da v3.0, o acelerômetro MPU6050 que não funcionou
+e as reimpressões --- a estrutura da v3.0, a aranha rompida, a base em
+setores, cupons e hastes de reserva ---, algo como 3~kg de filamento a mais.
+Esses itens acrescentam cerca de R\$~350, o que leva o gasto total do projeto
+a aproximadamente R\$~1,5~mil.
+
+% =====================================================================
+\section{Desafios}
+\label{sec:desafios}
+% =====================================================================
+
+\subsection{Partida de um rotor de alta inércia}
+
+O BLHeli\_S é sintonizado para hélices, com inércia da ordem de cem vezes
+menor. Com o rotor, a rampa longa não sincronizava e o motor apenas vibrava;
+com \emph{Startup Power} alto, chegou a emitir ruído agudo sem girar. A
+primeira resposta foi a partida com chute, modelada com o limite de corrente
+da fonte; foi ela que levou à ruptura do braço da aranha, e a frenagem
+automática em seguida aumentou drasticamente a oscilação. A solução adotada
+foi a partida manual, subindo o pulso pelo terminal, junto com a regravação
+do ESC para o novo motor. O chute permanece no firmware, sem uso e sem
+validação na v4.0.
+
+\subsection{Ruptura da aranha e ressonâncias}
+
+A ruptura de 27 de outubro ocorreu no chute de partida, com a base mal
+fixada, e a frenagem que se seguiu amplificou a oscilação. Sem medições, não
+foi possível separar as contribuições de ressonância, desbalanceamento e
+qualidade de impressão. A resposta foi atacar as frentes possíveis ao mesmo
+tempo: abandonar o chute, reforçar a raiz dos braços e mudar a estrutura
+fixa para uma suspensão com frequências conhecidas, que acabou sendo a
+mudança de maior efeito sobre a estabilidade da imagem. O episódio mostrou que estimativas de frequência feitas à mão erram
+facilmente por 20\% ou mais e deixam escapar modos inteiros --- o modo de giro
+do palco, perto de 12~Hz, só apareceu numa verificação cruzada.
+
+\subsection{Instrumentação}
+
+Boa parte dos critérios da proposta depende de instrumentos que não ficaram
+disponíveis: tacômetro óptico, medição térmica sem contato, acelerômetro e
+osciloscópio. O único acelerômetro usado, um MPU6050, não entregou dados ---
+o bit de dado pronto nunca subia e a FIFO permanecia vazia, embora todos os
+registros respondessem corretamente ---, o que inviabilizou o ensaio de
+impacto da torre. A rotação passou a ser medida pelo próprio sensor Hall do
+rotor, que só existe depois de a eletrônica estar embarcada, invertendo a
+ordem prevista entre G3 e G4.
+
+\subsection{Montagem eletrônica e alimentação}
+
+Vários atrasos vieram de defeitos simples e difíceis de achar: uma solda de
+fase ruim no motor (que só vibrava), um mau contato no divisor da bateria
+que fixava a leitura do ADC em 2,9~V, quedas de tensão da porta USB ao acender
+as três fitas no limite de 0,5~A e o ESC emitindo bipes irregulares até a
+revisão das soldas. A fiação ocupou mais espaço que o previsto, o que forçou
+a ampliação da baia, e as fitas ficaram sem canaleta própria ao longo dos
+braços.
+
+\subsection{Fabricação}
+
+As peças maiores não cabiam na mesa da impressora disponível, o que levou à
+base em quatro setores; o motor novo não cabia na aranha antiga e não tem
+desenho dimensional público. O CAD paramétrico reduziu muito o custo dessas
+mudanças, mas cada alteração geométrica exigiu nova verificação de colisões:
+em três ocasiões, o raciocínio apenas sobre os parâmetros deixou passar
+interferências reais que só o teste booleano sobre a malha detectou.
+
+\subsection{Prazo}
+
+O cronograma da proposta previa nove semanas; foram treze. A folga
+desapareceu na troca de arquitetura de novembro, que exigiu reprojetar e
+reimprimir praticamente toda a estrutura a três semanas do fim do prazo
+original.
+
+% =====================================================================
+\section{Limitações conhecidas}
+\label{sec:limitacoes}
+% =====================================================================
+
+\begin{enumerate}
+  \item \textbf{Rotação não explorada.} O protótipo foi validado até
+    1250~\textmu s ($\approx$660~rpm), o maior pulso testado. Os limites não
+    foram procurados, por falta de tempo e pelo histórico de quebras; a
+    avaliação da equipe é que o teto real é bem superior. Se o arrasto alto
+    sugerido pelo modelo se confirmar, 1800~rpm pediriam cerca de
+    0,28~N$\cdot$m.
+  \item \textbf{Controle de rotação.} A rotação só é ajustada pelo terminal
+    serial. O botão da base apenas parte ou para, e parte no alvo de
+    1200~\textmu s, que não sustenta o giro do rotor completo: o motor para
+    por volta de 1160~\textmu s. Foi essa a causa de uma parada observada
+    após cerca de três minutos; com o alvo em 1250~\textmu s, ajustado pelo
+    terminal, o giro se manteve.
+  \item \textbf{Fiação das fitas.} Falta uma canaleta ou ganchos, como os da
+    torre, para conduzir os fios ao longo dos braços e painéis.
+  \item \textbf{Fixação da chapa do motor.} Os parafusos que prendem a chapa
+    à torre não têm alojamento para a porca, que gira junto no aperto.
+  \item \textbf{Dependência do motor.} O furo do cubo da aranha e a chapa do
+    motor só servem ao AX-2810Q. Trocar de motor exige ajustar os
+    parâmetros e regenerar as peças.
+  \item \textbf{Suporte do ímã.} O arco do suporte abraça a campânula de
+    $\varnothing$35~mm com 2,1~mm de folga; um motor com campânula acima de
+    cerca de $\varnothing$37~mm interfere com ele.
+  \item \textbf{PCB de referência não fabricada.} O protótipo usa uma placa
+    de cobre corroída em ácido, projetada no Fusion e não publicada no
+    repositório; a PCB em KiCad do repositório não foi produzida nem
+    validada.
+  \item \textbf{Ensaios não feitos.} Potência, temperatura, vibração, fluência
+    dos painéis, balanceamento e massa das peças não foram medidos. O
+    protótipo não tem liberação estrutural para operação contínua acima da
+    rotação ensaiada.
+\end{enumerate}
+
+% =====================================================================
+\section{Comparação com o mercado}
+\label{sec:mercado}
+% =====================================================================
+
+Os produtos comerciais baseados em persistência de visão dividem-se em dois
+grupos (Tabela~\ref{tab:mercado}).
+
+\textbf{Ventiladores holográficos.} São discos planos de duas a quatro pás
+com LEDs ao longo do raio, vendidos para publicidade. Um modelo típico de
+42~cm tem 224 LEDs, alimentação de 12~V e gira até 750~rpm, cerca de 25
+quadros por segundo \cite{holospin,ventilador42}; modelos de 75~cm com
+quatro pás de alumínio giram a 720~rpm \cite{ventilador75}. Os profissionais,
+como a linha SmartV da HYPERVSN, usam rotores de quatro raios e chegam a 30
+quadros por segundo \cite{hypervsn}. Os modelos simples custam em torno de
+US\$~100.
+
+\textbf{Displays volumétricos.} Aparelhos como o Voxon VX1, que projeta
+fatias de imagem sobre uma tela em movimento, custam cerca de US\$~10\,000
+\cite{voxon}. Displays de varredura com LEDs, como o VX2 da Voxel Photonics,
+ocupam um volume de $\varnothing$25~$\times$~25~cm a 30 volumes por segundo
+\cite{voxel}.
+
+\begin{table*}[t]
+\centering
+\caption{Comparação com produtos comerciais de persistência de visão.
+Dados publicados pelos fabricantes ou revendedores, consultados em dezembro de 2026; entre parênteses, o valor de projeto do Orbiter.}
+\label{tab:mercado}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l L l l l >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Produto} & \textbf{Geometria} & \textbf{Rotação} & \textbf{Imagem} & \textbf{Preço} & \textbf{Observação} \\
+\midrule
+Ventilador 42 cm & disco plano, 2--4 pás & $\le$ 750 rpm & $\approx$25 Hz & $\approx$US\$ 100 & 224 LEDs, 12 V, visto de frente \\
+Ventilador 75 cm & disco plano, 4 pás & 720 rpm & --- & --- & 2500 cd/m$^2$, pás de alumínio \\
+HYPERVSN SmartV & disco plano, 4 raios & --- & até 30 Hz & profissional & gestão em nuvem, paredes de vários módulos \\
+Voxel Photonics VX2 & volume $\varnothing$25 $\times$ 25 cm & --- & 30 volumes/s & sob consulta & varredura volumétrica com LEDs \\
+Voxon VX1 & volume (projeção) & --- & --- & $\approx$US\$ 10\,000 & tela alternativa + projetor \\
+\textbf{Hologram Orbiter} & \textbf{cilindro $\varnothing$208 $\times$ 201 mm} & \textbf{660 (1800) rpm} & \textbf{33 (90) Hz} & \textbf{$\approx$R\$ 1100} & \textbf{3 painéis, aberto, visível em 360\textdegree} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+O Hologram Orbiter ocupa uma posição intermediária. Diferentemente dos
+ventiladores, a superfície varrida é um cilindro, visível de qualquer ângulo
+em volta do aparelho, e não um disco visto de frente. Diferentemente dos
+displays volumétricos, não preenche o volume: desenha apenas a superfície
+lateral do cilindro. Na taxa de imagem, os 33~Hz obtidos estão na mesma
+faixa dos ventiladores comerciais (25--30~Hz); a meta de 90~Hz, que os
+produtos do mercado não perseguem, continua sendo o diferencial pretendido e
+não alcançado. Na resolução, o protótipo é inferior: 29 pixels na vertical
+contra 224 LEDs ao longo do raio de um ventilador de 42~cm.
+
+O contraste mais instrutivo é mecânico. As pás de um ventilador comercial
+são finas, leves e simétricas, giram a menos de 800~rpm e guardam pouca
+energia; o arrasto e a carga centrífuga são pequenos. O Orbiter, para chegar
+a 90~Hz com uma geometria cilíndrica, precisa de painéis verticais com área
+frontal considerável girando a 1800~rpm, o que leva ao rotor de 27~J, ao
+problema de contenção e às falhas estruturais que dominaram o projeto. Os
+fabricantes, ao fixar a taxa em 25--30~Hz, aceitam a cintilação periférica
+em troca de um produto leve, barato e seguro. A experiência deste projeto
+ajuda a entender por que essa escolha não é acidental. Também no custo o
+protótipo fica acima: os componentes de uma unidade somam cerca de
+R\$~1,1~mil (Seção~\ref{sec:custo}), aproximadamente o dobro do preço de
+varejo de um ventilador de 42~cm, sem contar a contenção.
+
+Por outro lado, o Orbiter oferece o que nenhum dos produtos comerciais
+publica: rotação, corrente, massa, critérios de contenção, código-fonte,
+CAD paramétrico e a memória de cálculo completa, o que permite reproduzir,
+auditar e evoluir o aparelho.
+
+% =====================================================================
+\section{Lições aprendidas}
+% =====================================================================
+
+\begin{itemize}
+  \item \textbf{A incerteza dominante deve ser medida primeiro.} A proposta
+    apontou o arrasto como o maior risco e previu o bloqueador~A para
+    medi-lo, mas a medição só ocorreu indiretamente, no ensaio final. Um
+    ensaio de potência com painéis de massa fictícia, feito em outubro,
+    teria respondido em outubro a principal dúvida que ficou em aberto.
+  \item \textbf{Instrumentação é parte do projeto, não acessório.} Sem
+    tacômetro, acelerômetro funcional e medição de corrente, os portões
+    viraram julgamento visual. Vale comprar e testar a instrumentação antes
+    das peças.
+  \item \textbf{Fixação e perfil de partida contam tanto quanto a peça.} A
+    ruptura da aranha ocorreu num chute de partida, com a base presa em dois
+    pontos, fora do procedimento previsto.
+    Condições de ensaio diferentes das planejadas invalidam a comparação com
+    o modelo.
+  \item \textbf{Modelos simples erram de forma sistemática.} O modelo médio
+    do acionamento superestimou a rotação em cerca de 47\%, e estimativas manuais
+    de frequência erraram por 20\% e omitiram um modo. Modelos servem para
+    escolher o que medir, não para dispensar a medição.
+  \item \textbf{CAD paramétrico e verificação automática pagam o custo.}
+    Duas trocas completas de arquitetura em três semanas só foram viáveis
+    porque cada mudança se propagava sozinha pelas peças e era verificada
+    contra 76 critérios.
+  \item \textbf{Separar a lógica do hardware acelera o firmware.} A lógica de
+    controle do motor, testada no computador, sobreviveu sem alteração à
+    troca de placa, de motor e de ESC.
+  \item \textbf{Registrar tudo, inclusive as falhas.} Os relatos datados de
+    cada ensaio permitiram reconstruir as causas prováveis semanas depois e
+    escrever este relatório.
+\end{itemize}
+
+% =====================================================================
+\section{Trabalhos futuros}
+% =====================================================================
+
+Em ordem de prioridade:
+
+\begin{enumerate}
+  \item Medir a corrente e a tensão da fonte em três ou quatro pulsos
+    (1200 a 1350~\textmu s), com a rotação lida pelo Hall, para calibrar a
+    relação pulso--rotação e o arrasto real.
+  \item Subir a rotação em degraus de 25~\textmu s acima de 1250~\textmu s,
+    com contenção e o palco suspenso, até 1800~rpm ou até o primeiro sinal de
+    vibração anormal. Se o arrasto alto se confirmar, decidir entre carenar
+    painéis e cubo, trocar o motor por um de pelo menos 0,3~N$\cdot$m ou
+    aceitar uma rotação menor; a 1200~rpm, os três painéis já entregariam
+    60~Hz.
+  \item Levar o ajuste de rotação ao portal web e subir o alvo inicial para
+    cerca de 1250~\textmu s.
+  \item Corrigir o CAD: canaleta ou ganchos para a fiação das fitas,
+    alojamentos sextavados para as porcas da chapa, suporte do ímã afastado
+    e furo do cubo e chapa parametrizados para outros motores.
+  \item Executar o ensaio de impacto com um acelerômetro funcional e repetir
+    a operação com óleo na bandeja.
+  \item Publicar o projeto da placa de cobre usada no protótipo e decidir
+    entre ela e a PCB em KiCad do repositório.
+  \item Pesar as peças, balancear o rotor e medir a fluência dos painéis
+    antes de qualquer operação contínua acima de 1000~rpm.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusão}
+% =====================================================================
+
+O Hologram Orbiter entregou um display volumétrico POV funcional, com
+imagem cilíndrica de $\varnothing$208~$\times$~201~mm e 29~$\times$~180
+pixels, enviada pelo celular e exibida de forma estável a 33 quadros por
+segundo. Para chegar lá, o projeto atravessou duas trocas completas de
+arquitetura mecânica, uma troca de motor, a ruptura de uma peça estrutural e
+uma série de defeitos de montagem, sempre com o CAD, o firmware e os
+registros de ensaio publicados e rastreáveis.
+
+A meta central da proposta --- 90~Hz a 1800~rpm --- não foi demonstrada:
+a equipe parou em 1250~\textmu s, o primeiro ponto estável, por falta de
+tempo e pelo histórico de quebras, sem procurar o limite do conjunto. O
+ensaio final deixa uma pergunta em aberto, se o arrasto real é cerca de
+cinco vezes o estimado, como sugere o modelo, ou se a diferença está na
+resposta do ESC; uma leitura de corrente responde a ela. A taxa de imagem
+obtida está no mesmo patamar dos produtos comerciais, e a suspensão da v4.0,
+nascida de uma falha, foi a mudança que tornou a imagem estável.
+
+O valor do projeto para a formação está menos no número final e mais na
+integração: escolher um raio é ao mesmo tempo uma decisão óptica, térmica,
+estrutural e de firmware, e nenhuma dessas frentes pôde ser resolvida
+isoladamente. O material publicado deixa um caminho claro para quem
+continuar: medir o arrasto, escolher o motor a partir dessa medição e só
+então voltar a subir a rotação.
+
+% =====================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{2.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{proposta}
+SANTOS, P. M.; GOTARDO, M. M.; SILVA, R. R. T. G.
+\textit{Hologram Orbiter: display volumétrico por persistência de visão com
+validação por portões de ensaio}. Proposta de projeto, Oficina de
+Integração, UTFPR, Pato Branco, set. 2026.
+
+\bibitem{repositorio}
+HOLOGRAM ORBITER. Repositório do projeto: CAD, firmware, eletrônica e
+documentação (branch \texttt{main}; histórico em \texttt{legacy}).
+Disponível em: \url{https://github.com/PedroI1S/hologram-orbiter}.
+
+\bibitem{blundell2000}
+BLUNDELL, B. G.; SCHWARZ, A. J.
+\textit{Volumetric Three-Dimensional Display Systems}.
+New York: Wiley, 2000.
+
+\bibitem{favalora2005}
+FAVALORA, G. E.
+Volumetric 3D displays and application infrastructure.
+\textit{Computer}, IEEE, v.~38, n.~8, p.~37--44, 2005.
+
+\bibitem{white2011}
+WHITE, F. M.
+\textit{Fluid Mechanics}. 7. ed. New York: McGraw-Hill, 2011.
+
+\bibitem{hoerner1965}
+HOERNER, S. F.
+\textit{Fluid-Dynamic Drag}. Bakersfield: edição do autor, 1965.
+
+\bibitem{esphal}
+ESPRESSIF SYSTEMS; ESP-RS. \textit{esp-hal: Hardware Abstraction Layer for
+Espressif devices in Rust}. Disponível em:
+\url{https://github.com/esp-rs/esp-hal}.
+
+\bibitem{holospin}
+HOLOSPIN. \textit{3D Hologram Fan 42CM --- User Manual, model PD42}.
+Disponível em: \url{https://manuals.plus/asin/B0F99VYT3Q}. Acesso em: dez. 2026.
+
+\bibitem{ventilador42}
+ALIEXPRESS. \textit{3D Hologram Fan 42CM WiFi 3D Holographic Projector}.
+Disponível em: \url{https://www.aliexpress.com/item/1005007068237266.html}.
+Acesso em: dez. 2026.
+
+\bibitem{ventilador75}
+HD-FOCUS. \textit{75cm Hologram Fan}. Disponível em:
+\url{http://m.hd-focus.com/hologram-fan/70cm-hologram-fan/75cm-hologram-fan.html}.
+Acesso em: dez. 2026.
+
+\bibitem{hypervsn}
+MODERN MARKETING. \textit{Hypervsn introduces Solo L 3D holographic display
+system}. Disponível em:
+\url{https://modernmarketing.co.za/hypervsn-introduces-solo-l-3d-holographic-display-system/}.
+Acesso em: dez. 2026.
+
+\bibitem{voxon}
+NEW ATLAS. \textit{Voxon's US\$10000 hologram table --- no glasses required}.
+Disponível em:
+\url{https://newatlas.com/vr/voxon-photonics-3d-hologram-volumetric-displays/}.
+Acesso em: dez. 2026.
+
+\bibitem{voxel}
+VOXEL PHOTONICS. \textit{VX2 volumetric display}. Disponível em:
+\url{https://voxel3d.co/}. Acesso em: dez. 2026.
+
+\end{thebibliography}
+
+\end{document}

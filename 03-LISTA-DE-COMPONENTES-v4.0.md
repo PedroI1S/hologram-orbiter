@@ -60,7 +60,7 @@ e `C02` antes do lote dos painéis.
 | Microcontrolador rotor | **ESP32-C3 Super Mini** (22,5 × 18 × 5 mm, ~3 g) | ✅ | — |
 | Regulador 5 V | módulo **mini560 5 V / 5 A** (~2 g) — **qualificar `V_in_min ≤ 5,5 V`** e térmica antes de fechar | ⚠️ | 15 |
 | Bateria rotor | **LiFePO4 2S 800 mAh 20C**, 58 × 30 × 17 mm, **50 g**, 6,6 V nominal | ✅ | — |
-| Interface **SPI Quad** ponto-a-ponto | placa perfurada ≤ 15 × 20 × 8 mm (≤ 5,5 g), sem soquete (`MONTAGEM-PONTO-A-PONTO.md`) | 🔄 | — |
+| Interface **SPI Quad** | placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório); envelope reservado ≤ 15 × 20 × 8 mm (≤ 5,5 g) | ✅ | — |
 | Buffer deslocador 3,3 → 5 V | **74AHCT125** (DIP-14 ou SOIC-14; 4 canais: 1 CLK comum + 3 DATA) + `100 nF` + `1 µF` | ✅ | — |
 | Resistores na interface | 4× `10 kΩ` (pull-down inputs) + 1× `10 kΩ` (pull-up Hall → 3V3) + **3× `33 Ω`** (série ramos CLK) + `150 kΩ` e `47 kΩ` + `100 nF` (divisor ADC) | ✅/🛒 | 5 |
 | Sensor de índice | **A3144 nu** (TO-92 dessoldado do HW-477), VCC **5 V**, saída open-collector pull-up `3V3` → `GPIO3` | ✅ | — |
@@ -74,8 +74,8 @@ e `C02` antes do lote dos painéis.
 > **Nota sobre placa própria futura:** a baia v4 (`Ø80 × 47 mm`) reserva em
 > `Z = 28..44 mm` uma prateleira com 4 mísulas (furos M2 em `63,2 × 36,5 mm`)
 > para eventual PCB integrada de até `Ø74 mm` (chanfros `y = ±30`). Enquanto não
-> existir, a montagem ponto-a-ponto + ESP32-C3 + mini560 nos pilares/ranhura
-> inferiores permanece o circuito ativo. A PCB `r0.2` em `eletronica/interface/`
+> existir, a placa de interface de cobre feita pela equipe + ESP32-C3 + mini560
+> nos pilares/ranhura inferiores permanece o circuito ativo. A PCB `r0.2` em `eletronica/interface/`
 > fica como referência não fabricada.
 
 ---

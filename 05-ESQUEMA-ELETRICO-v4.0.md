@@ -14,9 +14,11 @@ descarga, ESC LittleBee Spring 20A (`Brake on stop = On`), **motor AX-2810Q
 **Entre as duas** (§9): enlace **ESP-NOW** da ESP32 da base (portal cativo/web)
 para o ESP32-C3 do rotor (somente imagem, nunca comando de motor).
 
-**Estado em 14/11/2026:** a topologia **SPI Quad** já está implementada na
-placa perfurada ponto-a-ponto ([`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md))
-e em teste inicial de bancada via [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/).
+**Estado em 07/12/2026:** a topologia **SPI Quad** roda no protótipo numa
+placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório), adotada na transição para a v4.0 (o roteiro de montagem
+manual em [`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)
+descreve o mesmo circuito). Antes da integração, o circuito foi testado em
+bancada com [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/).
 O motor AX-2810Q e o ESC foram gravados e testados sem carga em
 [`esc_blheli_s_2026-11-13/`](firmware/esc/). A placa própria futura
 prevista para a prateleira `Z = 28 mm` da baia Ø80/84×47 mm ainda não foi
@@ -32,7 +34,7 @@ Bateria 2S LiFe ── chave (tangencial) ── fusível 7,5 A ─┬─► div
                                                         └─► buck 5,0 V ──┬─ C bulk 1000 µF
                                                                          │
       ┌──────────────────────────────────────────────────────────────────┤
-      │ (estrela de potência 5 V / GND — NUNCA passar pela perfboard)    │
+      │ (estrela de potência 5 V / GND — NUNCA passar pela placa)        │
       ▼                                                                  ▼
  Painéis 1, 2 e 3 (+5 V e GND, AWG 24)                          ESP32-C3 (5V/GND), A3144 (VCC 5V) e 74AHCT125
 
@@ -119,8 +121,8 @@ Pesar os três chicotes reais para manter simetria exata (`Δm ≤ 0,084 g`).
 
 ## 6. Interface física e prateleira na baia (v4.0)
 
-1. **Configuração ativa de bancada (ponto-a-ponto):**
-   - Placa perfurada **15 × 20 × 8 mm** (`≤ 5,5 g`, CI soldado direto sem soquete,
+1. **Configuração do protótipo:** a interface usada é uma placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório). O envelope abaixo é o reservado no CAD para a montagem manual:
+   - Placa **15 × 20 × 8 mm** (`≤ 5,5 g`, CI soldado direto sem soquete,
      resistores em pé) nos pilares `+x` (`x = 19,5..34,5`, `y = −5..+15`, `Z = 6..14`),
      seguindo [`eletronica/interface/MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md).
    - ESP32-C3 em `−x` (`x = −36..−18`, `Z = 6..11`), buck `mini560` na ranhura a

@@ -93,7 +93,7 @@ publicado. Use `--parameters caminho.json` para testar variações, ou
   partida).
 
 O subtotal nominal do rotor é **352,14 g** contra o teto provisório de **420 g**
-para o `AX-2810Q`, porém os chicotes reais de 4 condutores, a perfboard montada
+para o `AX-2810Q`, porém os chicotes reais de 4 condutores, a placa de interface montada
 e as peças impressas ainda precisam ser pesados e reconciliados.
 
 A porca `M4 DIN 985` do eixo deve ser apertada sobre a arruela `DIN 9021 M4`

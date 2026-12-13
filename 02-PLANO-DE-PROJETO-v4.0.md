@@ -38,8 +38,8 @@ Entregáveis finais:
 |---|---|
 | Ponto de operação | ✅ congelado — `r = 100 mm`, `1800 RPM`, `90 Hz` |
 | Acionamento | ✅ **AX-2810Q 750KV** (girando sem carga após refazer solda; falta sentido e tacômetro) · **ESC LittleBee Spring 20A** (`BLHeli_S 16.7`, gravado em 13/11 com `Brake on stop = On`, `Startup = 0,50`, `Demag = High`) · ESP32 da base (`firmware/esp32-base/`) |
-| Cadeia óptica | 🔄 **SPI Quad** implementada em placa perfurada ponto-a-ponto ([`MONTAGEM-PONTO-A-PONTO.md`](eletronica/interface/MONTAGEM-PONTO-A-PONTO.md)) + firmware de bancada [`firmware/teste-fitas-c3/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/firmware/teste-fitas-c3/); falta integrar na baia do rotor |
-| Imagem pelo celular | 🔄 planejada em `05 §9`; hardware em mãos, firmware de interface web a fazer |
+| Cadeia óptica | ✅ **SPI Quad** numa placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório), integrada na baia; `firmware/rotor-pov` exibiu imagem POV a ~660 RPM (33 FPS) em 07/12/2026 |
+| Imagem pelo celular | ✅ portal Wi-Fi + ESP-NOW no `firmware/esp32-base` v0.4 |
 | Especificação & CAD v4.0 | ✅ pacote [`Hologram_Orbiter_v4/`](Hologram_Orbiter_v4/README.md) buildado — **69/69 critérios geométricos** e **16 STLs** validados por traçado de raios (modelos numéricos ainda não ensaiados fisicamente) |
 | Chapa provisória R01 | ✅ G-code PLA gerado ([`teste_impresso/`](https://github.com/PedroI1S/hologram-orbiter/tree/legacy/Hologram_Orbiter_v4/teste_impresso/)) com furo central Ø11 + arruela provisória Ø20×Ø4,5; corte de alumínio 2 mm pendente |
 | Medições pendentes | ⚠️ altura exata do corpo do motor (26 mm catálogo vs 29 mm medidos até o serrilhado), folga axial dos rolamentos, massa real dos chicotes 4 vias e peças em PETG/ABS |
@@ -131,7 +131,7 @@ Detalhe completo em [`04-PLANO-DE-ENSAIOS-v4.0.md`](04-PLANO-DE-ENSAIOS-v4.0.md)
 | Atividade | Saída |
 |---|---|
 | Fitas nos painéis e chicotes 4 vias SPI Quad | continuidade, isolação e pesagem real |
-| Placa perfboard ponto-a-ponto + ESP32-C3 + buck + A3144 + LiFe 2S | checagem a frio e teste de polaridade/entreferro do Hall |
+| Placa de interface (cobre) + ESP32-C3 + buck + A3144 + LiFe 2S | checagem a frio e teste de polaridade/entreferro do Hall |
 | Firmware completo do rotor (SPI Quad DMA + interrupção Hall + ESP-NOW) | imagem de teste + troca sincronizada no pulso |
 | Rebalanceamento completo + repetição de A–D (incluindo B na bateria `< 45 °C`) | rotor completo ≤ 420 g |
 

@@ -66,7 +66,7 @@ gerados pelo CAD ([`Hologram_Orbiter_v4/reports/`](Hologram_Orbiter_v4/reports/)
 |---|---|
 | [`01`–`07-*.md`](#documentação) | Especificação, plano, componentes, ensaios, esquema elétrico, pendências e glossário |
 | [`Hologram_Orbiter_v4/`](Hologram_Orbiter_v4/README.md) | CAD paramétrico (Blender + Python), STLs, DXF, guias de impressão e montagem, relatórios de aceitação |
-| [`eletronica/interface/`](eletronica/interface/README.md) | Interface SPI Quad: montagem em placa perfurada e PCB KiCad de referência |
+| [`eletronica/interface/`](eletronica/interface/README.md) | Interface SPI Quad: circuito, roteiro de montagem manual e PCB KiCad de referência (não fabricada) |
 | [`firmware/`](firmware/README.md) | Firmwares em Rust (`no_std`, `esp-hal`) da base e do rotor, e configuração do ESC |
 | [`proposta/`](proposta/README.md) | Proposta inicial, figuras e apresentações |
 
@@ -144,19 +144,23 @@ o plano de ensaios governa o aceite físico.
 ## Limitações conhecidas
 
 - **Validado até `1250 µs` (~660 RPM, 33 FPS)** por 5–10 min com a base sem
-  óleo; os 1800 RPM de projeto não foram atingidos. O teto do firmware está em
-  `1300 µs` até calibrar pulso × RPM, e o ensaio indica arrasto bem acima do
-  previsto (torque mínimo estimado em
+  óleo, a 10,4 V. É o maior pulso testado, não o limite: os 1800 RPM não foram
+  ensaiados por falta de tempo e pelo histórico de quebras. O teto do firmware
+  está em `1300 µs` até calibrar pulso × RPM; o modelo previa ~970 RPM nesse
+  pulso, o que sugere arrasto maior que o estimado (hipótese a confirmar, ver
   [`06-PENDENCIAS-ABERTAS-v4.0.md`](06-PENDENCIAS-ABERTAS-v4.0.md)).
-- A rotação só é ajustada pelo terminal serial; o botão da base parte em
-  `1200 µs`, que não sustenta o giro.
+- A rotação só é ajustada pelo terminal serial. O botão da base parte em
+  `1200 µs`, que não sustenta o giro (o motor para por volta de `1160 µs`):
+  foi essa a causa da parada após ~3 min em 05/12. Com `1250 µs` o giro se
+  mantém.
+- A partida com chute (perfil *overshoot*) quebrou um braço da aranha na v3.0
+  e não é usada: a partida é manual, pelo terminal. O perfil continua no
+  firmware, sem validação na v4.0.
 - Para a próxima revisão do CAD: canaleta ou ganchos para a fiação das fitas,
   alojamento para as porcas da chapa do motor, furo da aranha, chapa `R01` e
   suporte do ímã dimensionados para o motor escolhido.
-- A PCB de [`eletronica/interface/`](eletronica/interface/README.md) não foi
-  fabricada; o protótipo usa a placa perfurada.
-- Com o firmware v0.4 da base, o rotor parou uma vez depois de ~3 min girando
-  (05/12/2026); a causa não foi identificada. Acompanhar em operação longa.
+- A interface do protótipo é uma placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório). A PCB KiCad de
+  [`eletronica/interface/`](eletronica/interface/README.md) não foi fabricada.
 - O medidor de bateria do rotor depende de bom contato na solda do `GPIO0`: um
   mau contato chegou a fixar a leitura em ~2,9 V no pino.
 - O ensaio de vibração `C0` da torre não foi concluído (o módulo MPU6050

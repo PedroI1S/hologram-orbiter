@@ -53,6 +53,11 @@ PPM `1148–1832 µs`.
 perfil de chute legado de `1400 µs` daria `16,37–19,65 A` de fase parado e pico
 de `1680–1959 RPM`, acima dos critérios do Bloqueador D de [`../04-PLANO-DE-ENSAIOS-v4.0.md`](../04-PLANO-DE-ENSAIOS-v4.0.md) — não usar sem revisão.)*
 
+> **Uso em 07/12/2026:** o chute (*overshoot*) quebrou um braço da aranha na
+> v3.0 e não é usado. A partida é manual, pelo terminal, no perfil linear; com
+> o rotor completo, alvos de `1200 µs` não sustentam o giro (o motor para por
+> volta de `1160 µs`), e `1250 µs` sim.
+
 ---
 
 ## 2. Rotor POV (`rotor-pov/` + `protocolo-pov/`)

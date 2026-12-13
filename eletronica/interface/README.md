@@ -89,7 +89,7 @@ Os scripts em `scripts/` geram e verificam o projeto KiCad; as ferramentas são 
 ## Referências
 
 - [Esquema vigente (v4.0)](../../05-ESQUEMA-ELETRICO-v4.0.md): topologia SPI Quad vigente (4 fios por painel), alimentação, pinagem e requisitos de ensaio.
-- [Montagem ponto a ponto (perfboard ativa)](MONTAGEM-PONTO-A-PONTO.md): roteiro prático em execução para o protótipo sem PCB fabricada.
+- [Montagem ponto a ponto](MONTAGEM-PONTO-A-PONTO.md): roteiro de montagem manual do mesmo circuito. O protótipo entregue usa uma placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório).
 - [Proposta SPI quad](https://github.com/PedroI1S/hologram-orbiter/blob/legacy/revisoes/2026-09-21-PROPOSTA-SPI-QUAD.md): proposta original adotada na revisão e promovida na v4.0.
 - [TI — SN74AHCT125](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf): pinagem, níveis e encapsulamento.
 - [Espressif — checklist C3](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/schematic-checklist.html): recomendação de filtro no ADC.

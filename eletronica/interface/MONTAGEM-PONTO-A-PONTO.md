@@ -1,5 +1,7 @@
 # Guia de Montagem Ponto a Ponto da Interface (Sem PCB)
 
+> **Estado em 07/12/2026:** o protótipo entregue não usa placa perfurada, e sim uma placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório), adotada na transição para a v4.0. Este roteiro continua válido como referência do circuito e do envelope.
+>
 > **Contexto:** A PCB de interface r0.2 **não será fabricada**. Este documento é o roteiro prático e detalhado para a confecção da placa de interface soldada à mão em placa perfurada / placa-ilha (passo 2,54 mm). 
 > O circuito elétrico implementa a arquitetura **SPI Quad** (CLK comum com resistores série individuais, 3 linhas DATA independentes, buffer 74AHCT125, pull-up do Hall em 3,3 V e divisor resistivo da bateria).
 

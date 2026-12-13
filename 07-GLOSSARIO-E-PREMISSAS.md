@@ -217,7 +217,7 @@ Nenhum número deste projeto deve ser usado sem saber de qual coluna ele veio.
 | Subtotal do rotor vs teto v4 | **`352,14 g`** nominais contra teto provisório **`420 g`** | CAD + `40 g` eletrônica + bateria + Hall + contrapeso | ❌ **reconciliar chicotes 4 fios, placa e pesar** |
 | Suspensão em paralelogramo | translação `4,38 Hz` (`263 RPM`), yaw `12,66 Hz` (`759 RPM`), balanço combinado `89,3 Hz`, `0,952 kg` móveis | `FISICA.json` (`E = 1900 MPa`, sem óleo/cabos) | ❌ **ensaio de impacto `C0` e travamento decidem** |
 | Sensor de índice | `A3144` **nu**, TO-92, `0,2 g` | dessoldado do `HW-477` | ✅ (polaridade/entreferro em bancada pendentes) |
-| Placa de interface SPI Quad | montada em perfboard ponto a ponto (`MONTAGEM-PONTO-A-PONTO.md`); `r0.2` em KiCad não fabricada | `eletronica/interface/` + `firmware/teste-fitas-c3/` | ⚠️ **pesar, medir e validar 3 fitas + Hall + ADC** |
+| Placa de interface SPI Quad | placa de cobre corroída em ácido, projetada pela equipe no Fusion (não publicada no repositório); `r0.2` em KiCad não fabricada | `eletronica/interface/` + `firmware/rotor-pov/` | ✅ 3 fitas + Hall + ADC funcionando no rotor (07/12/2026); ⚠️ **pesar** |
 
 **Os itens térmicos e estruturais com ❌ continuam mandando nos bloqueadores.**
 Mesmo com o `AX-2810Q` reduzindo a corrente prevista de regime para `4,04 A`
@@ -265,7 +265,7 @@ Na v4.0, a gravação de `13/11/2026` no ESC manteve **`LPow Protect = Off`**,
 | Alívio `Ø11` na `R01` de alumínio | Conferir folga dos fios de fase e das cabeças `M3` (`r = 8` e `9,5 mm`) após cortar a `R01` definitiva em alumínio `2 mm`. |
 | Polaridade do ímã e campo do motor | Validar em bancada o `A3144` com `VCC = 5 V`, pull-up `10 kΩ → 3,3 V` e verificar se o campo estático do `AX-2810Q` interfere no sensor antes de colar. |
 | Ensaio de impacto `C0` da suspensão | Medir frequências reais do palco suspenso (translação `< 5 Hz`, *yaw*, balanço combinado `> 66 Hz` — se `< 95 Hz`, limitar 3× abaixo de `1643 RPM`) e repetir com o rotor real (travado e solto). |
-| Reconciliação de massa e balanceamento | Pesar todas as peças impressas (PETG + ABS), chicotes de 4 fios, perfboard e ferragens contra o teto provisório de **`420 g`** e ajustar contrapesos nos dois planos. |
+| Reconciliação de massa e balanceamento | Pesar todas as peças impressas (PETG + ABS), chicotes de 4 fios, placa de interface e ferragens contra o teto provisório de **`420 g`** e ajustar contrapesos nos dois planos. |
 
 ---
 
